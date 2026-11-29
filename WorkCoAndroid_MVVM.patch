@@ -1,0 +1,3056 @@
+diff --git a/README.md b/README.md
+index 08593ca79174c1b17c46c6f52b11b9abac4b3a43..85bfcd58251a38416daf4a8edf1e93715d28366e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,67 +1,56 @@
+-# Work.Co - Mis proyectos 😀
++# Work.Co Android
+ 
+-Aplicación Android académica en Java para organizar proyectos estudiantiles. Adaptación del Work.Co web entregado, que usaba Express, EJS y MySQL. Cada cuenta administra exclusivamente sus propios proyectos.
++Aplicación Android en Java para organizar proyectos estudiantiles, con Firebase Authentication, Cloud Firestore e interfaz XML con Material Components.
+ 
+-## Funciones 
++## Arquitectura MVVM
+ 
+-Registro, inicio y cierre de sesión con correo/contraseña; sesión persistente; creación, lista en tiempo real, edición y eliminación confirmada de proyectos; validación local y reglas de seguridad por UID. Interfaz XML con Material Components y textos en español.
++| Paquete | Responsabilidad |
++|---|---|
++| [`model`](app/src/main/java/cl/workco/app/model) | Proyecto, perfil, usuario, resultados de listas y validaciones. |
++| [`view`](app/src/main/java/cl/workco/app/view) | Activities y adaptadores: muestran datos, recogen entradas y navegan. |
++| [`viewmodel`](app/src/main/java/cl/workco/app/viewmodel) | Estado observable con LiveData, validaciones y coordinación de operaciones. |
++| [`data`](app/src/main/java/cl/workco/app/data) | Repositorios de autenticación, proyectos, perfiles, comunidad y conectividad. |
+ 
+-## Tecnologías y versiones fijadas 🤓👌
++Las pantallas envían acciones a los ViewModel y observan sus LiveData. Los repositorios encapsulan Firebase: las vistas y los ViewModel no reciben Task, Query, DocumentSnapshot ni ListenerRegistration.
+ 
+-Android Studio Panda 1 | 2025.3.1; Java 17; AGP 8.13.2; Gradle 8.13; SDK mínimo 23; compileSdk/targetSdk 36; Material 1.13.0; AppCompat 1.7.1; Core 1.16.0; RecyclerView 1.4.0; Firebase BoM 34.7.0; google-services 4.4.4; Firebase Authentication y Cloud Firestore.
++La explicación por pantalla y las decisiones de ciclo de vida están en [docs/MVVM.md](docs/MVVM.md).
+ 
+-Estas versiones son deliberadamente fijas y no son todas las últimas. La documentación consultada el 22-11-2026 muestra BoM 35.2.0 y google-services 4.6.0. Antes de actualizar, verifica compatibilidad, SDK mínimo y cambios en las notas oficiales. No hace falta actualizar para seguir esta configuración académica.
++## Funciones
+ 
+-## Configuración 🐒
++- Registro, inicio y cierre de sesión con correo y contraseña.
++- Creación, listado en tiempo real, edición y eliminación de proyectos propios.
++- Estado de caché, cambios pendientes y sincronización confirmada.
++- Perfil con descripción de autoguardado y habilidades.
++- Comunidad de proyectos de otras cuentas, si las reglas de Firestore lo permiten.
+ 
+-1. Extraer el ZIP y abrir la carpeta WorkCoAndroid con File > Open en Android Studio Panda 1.
+-2. Instalar Android SDK Platform 36 y Build Tools 35.0.0 desde SDK Manager. Seleccionar JDK 17 para Gradle desde Settings > Build, Execution, Deployment > Build Tools > Gradle. Los nombres de menús pueden variar.
+-3. Crear un proyecto en https://console.firebase.google.com/ y registrar una app Android con applicationId EXACTO `cl.workco.app`.
+-4. Descargar el archivo real `google-services.json` y agregarlo localmente a `app/google-services.json`. No se incluye una configuración ficticia. `.gitignore` evita subirlo al repositorio.
+-5. Habilitar Authentication > Sign-in method > Email/Password. Mantener la política mínima de seis caracteres para esta demostración o informar al usuario de requisitos más estrictos.
+-6. Crear Cloud Firestore Standard, base `(default)`, modo producción. Elegir región disponible y publicar el contenido completo de `firestore.rules` en la pestaña Rules. No dejar reglas públicas.
+-7. Sincronizar Gradle y ejecutar `app` en un dispositivo o emulador API 23 o superior con internet. Para la presentación se recomienda API 35 o 36 y una imagen Google Play.
+-8. Crear una cuenta desde la app e ingresar cinco proyectos usando los datos sugeridos en `docs/GUIA.md`.
++## Configuración
+ 
+-No se necesita MySQL, Node.js, un servidor propio, Storage ni claves de servicio. SHA-1 no es requisito de este flujo básico de correo y contraseña. Permisos INTERNET y ACCESS_NETWORK_STATE son normales y no solicitan autorización en tiempo de ejecución.
++1. Abrir la carpeta del repositorio en Android Studio.
++2. Instalar Android SDK Platform 36 y utilizar JDK 17 para Gradle.
++3. Registrar la app `cl.workco.app` en el proyecto Firebase correspondiente.
++4. Colocar su archivo real `google-services.json` en `app/google-services.json`. El archivo sigue excluido de Git.
++5. Habilitar Authentication con correo y contraseña y crear Cloud Firestore.
++6. Revisar las reglas de la base de datos antes de probar Perfil y Comunidad: el archivo `firestore.rules` incluido solo contempla proyectos propios y no permite acceder a `usuarios`. Esta restricción ya existía antes de reorganizar el código; consulta [la limitación documentada](docs/MVVM.md#reglas-de-firestore).
++7. Sincronizar Gradle y ejecutar `app` en un emulador o dispositivo con API 23 o superior.
+ 
+-## Compilar 🗣️
++## Compilación y pruebas
+ 
+-Windows: `gradlew.bat assembleDebug`
++Windows:
+ 
+-macOS/Linux: `chmod +x gradlew` y después `./gradlew assembleDebug`.
++```bat
++gradlew.bat testDebugUnitTest assembleDebug
++```
+ 
+-APK esperado: `app/build/outputs/apk/debug/app-debug.apk`. Android Studio genera `local.properties` con la ruta local del SDK; no se debe compartir entre computadores.
++macOS/Linux:
+ 
+-## Datos y seguridad
++```sh
++bash gradlew testDebugUnitTest assembleDebug
++```
+ 
+-Colección `proyectos`. ID automático de documento; campos `userId`, `titulo`, `descripcion`, `categoria`, `estado`. El ID no se duplica como campo porque `getId()` usa `@Exclude`. Solo Authentication maneja credenciales; no hay documentos de contraseñas.
++El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`. Android Studio crea `local.properties` con la ruta del SDK del equipo.
+ 
+-La consulta siempre usa `whereEqualTo("userId", uid)` y las reglas validan dueño, tipos, campos, largos y estados permitidos. Crear usa `set`; actualizar usa `update` y conserva UID e ID. No hay límite artificial de cinco registros.
++Hay 12 pruebas de lógica en [ViewModelsTest.java](app/src/test/java/cl/workco/app/viewmodel/ViewModelsTest.java). La validación realizada y lo que falta ejecutar en Android están detallados en [docs/MVVM.md](docs/MVVM.md#verificación).
+ 
+-## Conectividad y ciclo de vida 🪱🪱
++## Versiones fijadas
+ 
+-La lista distingue datos de caché, cambios pendientes y sincronización confirmada. Firestore mantiene caché local de forma predeterminada en Android. Las escrituras necesitan confirmación del servidor para mostrar éxito. Se rechaza iniciar una escritura sin conexión detectada; si internet cae después, puede quedar pendiente hasta reconectar. Atrás o cerrar la app no cancela una escritura que ya fue enviada. El ID de una creación se conserva ante recreación de pantalla para reducir duplicados.
+-
+-El listener se registra en onStart y se elimina en onStop; al salir de la cuenta se desconecta y se vacía el adaptador. La caché no se borra al cerrar sesión, pero toda consulta está filtrada por el UID actual. Las reglas protegen el backend; no deben reemplazarse por una condición solo visual.
+-
+-## Validación de esta entrega 🕊️
+-
+-
+-Se revisaron la estructura del ZIP, la sintaxis Java, todos los XML y las referencias locales de recursos. No se pudo ejecutar assembleDebug: este entorno no tiene Android SDK y Java no pudo resolver services.gradle.org al descargar Gradle. No se ha ejecutado contra tu proyecto Firebase. Por tanto, no se afirma que exista un APK compilado o una prueba real de nube. Completar las comprobaciones de `docs/GUIA.md` después de configurar Firebase.
+-
+-## Documentación 👮‍♂️🚓
+-
+-- `docs/GUIA.md`: configuración detallada, rúbrica, capturas, defensa y errores.
+-- `docs/CODIGO_EXPLICADO.md`: contenido íntegro de archivos de texto y explicaciones por archivo.
+-- `docs/INFORME.md` y `docs/Informe_Firebase_WorkCo.pdf`: investigación de tres páginas con documentación oficial.
+-- `docs/VERIFICACION.txt`: comprobaciones realmente realizadas y pruebas manuales pendientes.
+-
+-## Fuentes oficiales 👤
+-
+-- https://firebase.google.com/docs/android/setup
+-- https://firebase.google.com/docs/auth/android/password-auth
+-- https://firebase.google.com/docs/firestore/quickstart
+-- https://firebase.google.com/docs/firestore/security/rules-conditions
+-- https://firebase.google.com/docs/firestore/security/rules-query
+-- https://developer.android.com/build/releases/agp-8-13-0-release-notes
++Java 17; AGP 8.13.2; Gradle 8.13; SDK mínimo 23; compileSdk/targetSdk 36; Material 1.13.0; AppCompat 1.7.1; Core 1.16.0; RecyclerView 1.4.0; Firebase BoM 34.7.0; google-services 4.4.4. La reorganización añade Lifecycle ViewModel, LiveData y SavedState 2.9.4; JUnit 4.13.2 y Arch Core Testing 2.2.0 para las pruebas locales.
+diff --git a/app/build.gradle b/app/build.gradle
+index 793b6ecb07e948131512ab134b1702d53df45c61..b35262db6721b3c2eecc361f4f38757226d292d9 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -18,6 +18,11 @@ android {
+     }
+ }
+ dependencies {
++    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.9.4'
++    implementation 'androidx.lifecycle:lifecycle-livedata:2.9.4'
++    implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.4'
++    testImplementation 'junit:junit:4.13.2'
++    testImplementation 'androidx.arch.core:core-testing:2.2.0'
+     implementation 'androidx.appcompat:appcompat:1.7.1'
+     implementation 'androidx.core:core:1.16.0'
+     implementation 'androidx.recyclerview:recyclerview:1.4.0'
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 7a547a09439d21da2bdc415eb5dcbfd002b04d11..fce6e24645d441df2e265eceaad21de10b3eec2b 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -13,7 +13,7 @@
+ 
+         <!-- Pantalla de inicio: Login (punto de entrada de la app) -->
+         <activity
+-            android:name=".LoginActivity"
++            android:name=".view.LoginActivity"
+             android:exported="true"
+             android:windowSoftInputMode="adjustResize">
+             <intent-filter>
+@@ -24,29 +24,29 @@
+ 
+         <!-- Registro de usuarios -->
+         <activity
+-            android:name=".RegistroActivity"
++            android:name=".view.RegistroActivity"
+             android:exported="false"
+             android:windowSoftInputMode="adjustResize" />
+ 
+         <!-- Pantalla principal (lista de proyectos) -->
+         <activity
+-            android:name=".MainActivity"
++            android:name=".view.MainActivity"
+             android:exported="false" />
+ 
+         <!-- Pantalla perfil de usuario (Push) -->
+         <activity
+-            android:name=".PerfilActivity"
++            android:name=".view.PerfilActivity"
+             android:exported="false" />
+ 
+         <!-- Formulario para crear y editar proyectos -->
+         <activity
+-            android:name=".ProyectoFormActivity"
++            android:name=".view.ProyectoFormActivity"
+             android:exported="false"
+             android:windowSoftInputMode="adjustResize" />
+ 
+         <activity
+-            android:name=".ComunidadActivity"
++            android:name=".view.ComunidadActivity"
+             android:exported="false" />
+ 
+     </application>
+-</manifest>
+\ No newline at end of file
++</manifest>
+diff --git a/app/src/main/java/cl/workco/app/ComunidadActivity.java b/app/src/main/java/cl/workco/app/ComunidadActivity.java
+deleted file mode 100644
+index 6f478ed7707c2ccccc6a83381ddd3bb898349f52..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/ComunidadActivity.java
++++ /dev/null
+@@ -1,86 +0,0 @@
+-package cl.workco.app;
+-
+-import android.os.Bundle;
+-import android.view.View;
+-import androidx.recyclerview.widget.LinearLayoutManager;
+-import androidx.recyclerview.widget.RecyclerView;
+-import com.google.firebase.firestore.DocumentSnapshot;
+-import java.util.ArrayList;
+-import java.util.Collections;
+-import java.util.HashMap;
+-import java.util.HashSet;
+-import java.util.List;
+-import java.util.Map;
+-import java.util.Objects;
+-import java.util.Set;
+-
+-public class ComunidadActivity extends BaseActivity {
+-    private final ComunidadRepositorio repo = new ComunidadRepositorio();
+-    private ComunidadAdapter adapter;
+-    private String uid;
+-
+-    @Override protected void onCreate(Bundle state) {
+-        super.onCreate(state);
+-        prepararPantalla(R.layout.activity_comunidad);
+-        adapter = new ComunidadAdapter();
+-        RecyclerView list = findViewById(R.id.listComunidad);
+-        list.setLayoutManager(new LinearLayoutManager(this));
+-        list.setAdapter(adapter);
+-        findViewById(R.id.btnVolver).setOnClickListener(v -> finish());
+-    }
+-
+-    @Override protected void onStart() {
+-        super.onStart();
+-        if (!exigirSesion()) return;
+-        uid = auth.getCurrentUser().getUid();
+-        cargar();
+-    }
+-
+-    private void cargar() {
+-        findViewById(R.id.progress).setVisibility(View.VISIBLE);
+-        findViewById(R.id.tvVacio).setVisibility(View.GONE);
+-
+-        repo.consultaTodos().get().addOnCompleteListener(this, task -> {
+-            if (!task.isSuccessful()) {
+-                findViewById(R.id.progress).setVisibility(View.GONE);
+-                avisar(ErroresFirebase.mensaje(task.getException()));
+-                return;
+-            }
+-            ArrayList<Proyecto> proyectos = new ArrayList<>();
+-            Set<String> uidsAutores = new HashSet<>();
+-            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+-                Proyecto p = doc.toObject(Proyecto.class);
+-                if (p == null) continue;
+-                p.setId(doc.getId());
+-                if (uid != null && uid.equals(p.getUserId())) continue; // excluir propios
+-                proyectos.add(p);
+-                if (p.getUserId() != null) uidsAutores.add(p.getUserId());
+-            }
+-            Collections.sort(proyectos, (a, b) ->
+-                    Objects.toString(a.getTitulo(), "").compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
+-            cargarAutores(proyectos, uidsAutores);
+-        });
+-    }
+-
+-    private void cargarAutores(List<Proyecto> proyectos, Set<String> uids) {
+-        Map<String, String> autores = new HashMap<>();
+-        if (uids.isEmpty()) { mostrar(proyectos, autores); return; }
+-
+-        int[] pendientes = { uids.size() };
+-        for (String u : uids) {
+-            repo.autor(u).addOnCompleteListener(this, task -> {
+-                if (task.isSuccessful() && task.getResult() != null && task.getResult().exists()) {
+-                    String nombre = task.getResult().getString("nombre");
+-                    if (nombre != null && !nombre.trim().isEmpty()) autores.put(u, nombre.trim());
+-                }
+-                if (--pendientes[0] == 0) mostrar(proyectos, autores);
+-            });
+-        }
+-    }
+-
+-    private void mostrar(List<Proyecto> proyectos, Map<String, String> autores) {
+-        findViewById(R.id.progress).setVisibility(View.GONE);
+-        adapter.mostrar(proyectos, autores);
+-        findViewById(R.id.tvVacio).setVisibility(proyectos.isEmpty() ? View.VISIBLE : View.GONE);
+-    }
+-}
+\ No newline at end of file
+diff --git a/app/src/main/java/cl/workco/app/ComunidadRepositorio.java b/app/src/main/java/cl/workco/app/ComunidadRepositorio.java
+deleted file mode 100644
+index a80fa6230932a32b45176d258c98f9db09094663..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/ComunidadRepositorio.java
++++ /dev/null
+@@ -1,24 +0,0 @@
+-package cl.workco.app;
+-
+-import com.google.android.gms.tasks.Task;
+-import com.google.firebase.firestore.DocumentSnapshot;
+-import com.google.firebase.firestore.FirebaseFirestore;
+-import com.google.firebase.firestore.Query;
+-
+-/**
+- * Repositorio de solo lectura para la vista de comunidad.
+- * No modifica nada de ProyectoRepositorio ni PerfilRepositorio.
+- */
+-public class ComunidadRepositorio {
+-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+-
+-    /** Todos los proyectos (el filtro "no propios" se hace en la vista). */
+-    public Query consultaTodos() {
+-        return db.collection("proyectos");
+-    }
+-
+-    /** Lee el documento del autor para intentar mostrar su nombre. */
+-    public Task<DocumentSnapshot> autor(String uid) {
+-        return db.collection("usuarios").document(uid).get();
+-    }
+-}
+\ No newline at end of file
+diff --git a/app/src/main/java/cl/workco/app/LoginActivity.java b/app/src/main/java/cl/workco/app/LoginActivity.java
+deleted file mode 100644
+index fbc3f4916b80ea4d123469151e6c8761241fdb43..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/LoginActivity.java
++++ /dev/null
+@@ -1,53 +0,0 @@
+-package cl.workco.app;
+-
+-import android.content.Intent;
+-import android.os.Bundle;
+-import android.util.Patterns;
+-import android.view.View;
+-import android.widget.Button;
+-import android.widget.EditText;
+-
+-public class LoginActivity extends BaseActivity {
+-    private EditText email, password;
+-    private Button submit, switchScreen;
+-
+-    @Override protected void onCreate(Bundle state) {
+-        super.onCreate(state);
+-        prepararPantalla(R.layout.activity_auth);
+-        email = findViewById(R.id.email);
+-        password = findViewById(R.id.password);
+-        submit = findViewById(R.id.submit);
+-        switchScreen = findViewById(R.id.switchScreen);
+-        submit.setOnClickListener(v -> ingresar());
+-        switchScreen.setOnClickListener(v -> startActivity(new Intent(this, RegistroActivity.class)));
+-    }
+-
+-    @Override protected void onStart() {
+-        super.onStart();
+-        ocupado(false);
+-        if (auth.getCurrentUser() != null) navegar(MainActivity.class);
+-    }
+-
+-    private void ingresar() {
+-        String correo = email.getText().toString().trim();
+-        String clave = password.getText().toString();
+-        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+-            email.setError("Ingresa un correo válido"); email.requestFocus(); return;
+-        }
+-        if (clave.length() < 6) {
+-            password.setError("Ingresa al menos 6 caracteres"); password.requestFocus(); return;
+-        }
+-        if (!ErroresFirebase.hayInternet(this)) { avisar("Sin conexión a internet."); return; }
+-        ocupado(true);
+-        auth.signInWithEmailAndPassword(correo, clave).addOnCompleteListener(this, task -> {
+-            ocupado(false);
+-            if (task.isSuccessful()) navegar(MainActivity.class);
+-            else avisar(ErroresFirebase.mensaje(task.getException()));
+-        });
+-    }
+-
+-    private void ocupado(boolean valor) {
+-        findViewById(R.id.progress).setVisibility(valor ? View.VISIBLE : View.GONE);
+-        submit.setEnabled(!valor); switchScreen.setEnabled(!valor);
+-    }
+-}
+diff --git a/app/src/main/java/cl/workco/app/MainActivity.java b/app/src/main/java/cl/workco/app/MainActivity.java
+deleted file mode 100644
+index 549216ee20d43aa74dea726ef15d3759b7d410c1..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/MainActivity.java
++++ /dev/null
+@@ -1,113 +0,0 @@
+-package cl.workco.app;
+-
+-import android.content.Intent;
+-import android.os.Bundle;
+-import android.view.View;
+-import android.widget.TextView;
+-import androidx.recyclerview.widget.LinearLayoutManager;
+-import androidx.recyclerview.widget.RecyclerView;
+-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+-import com.google.firebase.firestore.DocumentSnapshot;
+-import com.google.firebase.firestore.ListenerRegistration;
+-import com.google.firebase.firestore.MetadataChanges;
+-import java.util.ArrayList;
+-import java.util.Collections;
+-
+-public class MainActivity extends BaseActivity implements ProyectoAdapter.Acciones {
+-    private final ProyectoRepositorio repo = new ProyectoRepositorio();
+-    private ProyectoAdapter adapter;
+-    private ListenerRegistration listener;
+-    private String uid;
+-    private boolean eliminando;
+-
+-    @Override protected void onCreate(Bundle state) {
+-        super.onCreate(state);
+-        prepararPantalla(R.layout.activity_main);
+-        adapter = new ProyectoAdapter(this);
+-        RecyclerView list = findViewById(R.id.list);
+-        list.setLayoutManager(new LinearLayoutManager(this)); list.setAdapter(adapter);
+-        findViewById(R.id.add).setOnClickListener(v -> {
+-            if (exigirSesion()) startActivity(new Intent(this, ProyectoFormActivity.class));
+-        });
+-        findViewById(R.id.retry).setOnClickListener(v -> escuchar());
+-        findViewById(R.id.logout).setOnClickListener(v -> {
+-            detenerEscucha(); adapter.mostrar(new ArrayList<>());
+-            auth.signOut(); navegar(LoginActivity.class);
+-        });
+-        findViewById(R.id.profile).setOnClickListener(v -> {
+-            if (exigirSesion()) startActivity(new Intent(this, PerfilActivity.class));
+-        });
+-        findViewById(R.id.community).setOnClickListener(v -> {
+-            if (exigirSesion()) startActivity(new Intent(this, ComunidadActivity.class));
+-        });
+-    }
+-
+-    @Override protected void onStart() {
+-        super.onStart();
+-        eliminando = false;
+-        if (!exigirSesion()) return;
+-        uid = auth.getCurrentUser().getUid();
+-        ((TextView) findViewById(R.id.account)).setText(auth.getCurrentUser().getEmail());
+-        escuchar();
+-    }
+-
+-    private void escuchar() {
+-        if (!exigirSesion()) return;
+-        detenerEscucha();
+-        findViewById(R.id.progress).setVisibility(View.VISIBLE);
+-        findViewById(R.id.retry).setVisibility(View.GONE);
+-        listener = repo.consultaPropios(uid).addSnapshotListener(MetadataChanges.INCLUDE, (snapshot, error) -> {
+-            findViewById(R.id.progress).setVisibility(View.GONE);
+-            TextView sync = findViewById(R.id.syncState);
+-            if (error != null) {
+-                adapter.mostrar(new ArrayList<>());
+-                findViewById(R.id.empty).setVisibility(View.GONE);
+-                sync.setText(ErroresFirebase.mensaje(error));
+-                findViewById(R.id.retry).setVisibility(View.VISIBLE); return;
+-            }
+-            if (snapshot == null) return;
+-            ArrayList<Proyecto> proyectos = new ArrayList<>();
+-            for (DocumentSnapshot doc : snapshot.getDocuments()) {
+-                Proyecto p = doc.toObject(Proyecto.class);
+-                if (p != null && uid.equals(p.getUserId())) {
+-                    p.setId(doc.getId()); proyectos.add(p);
+-                }
+-            }
+-            Collections.sort(proyectos, (a, b) -> a.getTitulo().compareToIgnoreCase(b.getTitulo()));
+-            adapter.mostrar(proyectos);
+-            findViewById(R.id.empty).setVisibility(proyectos.isEmpty() ? View.VISIBLE : View.GONE);
+-            if (snapshot.getMetadata().hasPendingWrites()) sync.setText("Cambios pendientes de confirmación del servidor.");
+-            else if (snapshot.getMetadata().isFromCache()) sync.setText("Vista local. Conecta a internet para confirmar los datos.");
+-            else sync.setText("Sincronizado · " + proyectos.size() + " proyectos");
+-        });
+-    }
+-
+-    @Override public void editar(Proyecto p) {
+-        if (exigirSesion()) startActivity(new Intent(this, ProyectoFormActivity.class).putExtra("proyectoId", p.getId()));
+-    }
+-
+-    @Override public void eliminar(Proyecto p) {
+-        if (eliminando) return;
+-        new MaterialAlertDialogBuilder(this).setTitle("Eliminar proyecto")
+-                .setMessage("¿Eliminar «" + p.getTitulo() + "»? Esta acción no se puede deshacer.")
+-                .setNegativeButton(R.string.cancel, null)
+-                .setPositiveButton(R.string.delete, (dialog, which) -> {
+-                    if (eliminando || !exigirSesion()) return;
+-                    if (!ErroresFirebase.hayInternet(this)) { avisar("Sin conexión. Intenta cuando tengas internet."); return; }
+-                    eliminando = true;
+-                    findViewById(R.id.progress).setVisibility(View.VISIBLE);
+-                    ((TextView) findViewById(R.id.syncState)).setText("Eliminando. Si se corta internet, espera a reconectar.");
+-                    repo.eliminar(p.getId()).addOnCompleteListener(this, task -> {
+-                        eliminando = false;
+-                        findViewById(R.id.progress).setVisibility(View.GONE);
+-                        avisar(task.isSuccessful() ? "Proyecto eliminado en el servidor." : ErroresFirebase.mensaje(task.getException()));
+-                    });
+-                }).show();
+-    }
+-
+-    private void detenerEscucha() {
+-        if (listener != null) { listener.remove(); listener = null; }
+-    }
+-
+-    @Override protected void onStop() { detenerEscucha(); super.onStop(); }
+-}
+diff --git a/app/src/main/java/cl/workco/app/PerfilActivity.java b/app/src/main/java/cl/workco/app/PerfilActivity.java
+deleted file mode 100644
+index 858df398aee3cbd0213ad5f449bc1f7dfe98c8d7..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/PerfilActivity.java
++++ /dev/null
+@@ -1,271 +0,0 @@
+-package cl.workco.app;
+-
+-import android.content.Intent;
+-import android.os.Bundle;
+-import android.os.Handler;
+-import android.os.Looper;
+-import android.text.Editable;
+-import android.text.TextWatcher;
+-import android.view.View;
+-import android.view.inputmethod.EditorInfo;
+-import android.widget.EditText;
+-import android.widget.TextView;
+-import androidx.recyclerview.widget.LinearLayoutManager;
+-import androidx.recyclerview.widget.RecyclerView;
+-import com.google.android.material.chip.Chip;
+-import com.google.android.material.chip.ChipGroup;
+-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+-import com.google.firebase.auth.FirebaseUser;
+-import com.google.firebase.firestore.DocumentSnapshot;
+-import com.google.firebase.firestore.ListenerRegistration;
+-import java.util.ArrayList;
+-import java.util.Collections;
+-import java.util.List;
+-import java.util.Objects;
+-
+-// Extiende BaseActivity (sin modificarla): obtenemos prepararPantalla(), exigirSesion(), avisar()
+-public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acciones {
+-    private static final long RETARDO_GUARDADO_MS = 800;   // debounce del autoguardado
+-
+-    // Reutilizamos el repositorio de proyectos tal cual
+-    private final ProyectoRepositorio proyectoRepo = new ProyectoRepositorio();
+-    private final PerfilRepositorio perfilRepo = new PerfilRepositorio();
+-    private final Handler handler = new Handler(Looper.getMainLooper());
+-    private final Runnable tareaGuardado = this::guardarDescripcionAhora;
+-
+-    private TextView tvNombre, tvEstadoGuardado, tvSinHabilidades, tvSinProyectos;
+-    private EditText etDescripcion, etHabilidad;
+-    private ChipGroup chipsHabilidades;
+-    private ProyectoAdapter adapter;
+-    private ListenerRegistration escuchaPerfil, escuchaProyectos;
+-
+-    private String uid;
+-    private String ultimaDescripcionGuardada = "";
+-    private boolean cargandoDesdeServidor;   // evita que setText() programático dispare un guardado
+-    private boolean eliminando;
+-    private List<String> habilidades = new ArrayList<>();
+-
+-    // ---------- Ciclo de vida ----------
+-
+-    @Override protected void onCreate(Bundle state) {
+-        super.onCreate(state);
+-        // PASO 1: inflar layout y ajustar insets (barra de estado, teclado)
+-        prepararPantalla(R.layout.activity_perfil);
+-
+-        // PASO 2: referencias a las vistas
+-        tvNombre = findViewById(R.id.tvNombre);
+-        tvEstadoGuardado = findViewById(R.id.tvEstadoGuardado);
+-        tvSinHabilidades = findViewById(R.id.tvSinHabilidades);
+-        tvSinProyectos = findViewById(R.id.tvSinProyectos);
+-        etDescripcion = findViewById(R.id.etDescripcion);
+-        etHabilidad = findViewById(R.id.etHabilidad);
+-        chipsHabilidades = findViewById(R.id.chipsHabilidades);
+-
+-        // PASO 3: RecyclerView con el ProyectoAdapter existente
+-        adapter = new ProyectoAdapter(this);
+-        RecyclerView lista = findViewById(R.id.listaProyectos);
+-        lista.setLayoutManager(new LinearLayoutManager(this));
+-        lista.setAdapter(adapter);
+-
+-        // PASO 4: autoguardado de la descripción
+-        // (a) con retardo: cada tecla reinicia el temporizador; guarda solo al dejar de escribir
+-        etDescripcion.addTextChangedListener(new TextWatcher() {
+-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+-            @Override public void afterTextChanged(Editable s) {
+-                if (cargandoDesdeServidor) return;
+-                handler.removeCallbacks(tareaGuardado);
+-                handler.postDelayed(tareaGuardado, RETARDO_GUARDADO_MS);
+-            }
+-        });
+-        // (b) al perder el foco: guarda de inmediato sin esperar el retardo
+-        etDescripcion.setOnFocusChangeListener((v, tieneFoco) -> {
+-            if (!tieneFoco) guardarDescripcionAhora();
+-        });
+-
+-        // PASO 5: gestión de habilidades (botón o tecla "Listo" del teclado)
+-        findViewById(R.id.btnAgregarHabilidad).setOnClickListener(v -> agregarHabilidad());
+-        etHabilidad.setOnEditorActionListener((v, actionId, event) -> {
+-            if (actionId == EditorInfo.IME_ACTION_DONE) { agregarHabilidad(); return true; }
+-            return false;
+-        });
+-
+-        // PASO 6: volver a la pantalla principal
+-        findViewById(R.id.btnVolver).setOnClickListener(v -> finish());
+-    }
+-
+-    @Override protected void onStart() {
+-        super.onStart();
+-        eliminando = false;
+-        if (!exigirSesion()) return;
+-        uid = auth.getCurrentUser().getUid();
+-        tvNombre.setText(nombreParaMostrar(null));   // valor inicial mientras llega Firestore
+-        escuchar();
+-    }
+-
+-    @Override protected void onStop() {
+-        // Si el usuario sale con un cambio pendiente de enviar, lo enviamos ahora
+-        guardarDescripcionAhora();
+-        detenerEscuchas();
+-        super.onStop();
+-    }
+-
+-    @Override protected void onDestroy() {
+-        handler.removeCallbacksAndMessages(null);
+-        super.onDestroy();
+-    }
+-
+-    // ---------- Carga en tiempo real ----------
+-
+-    private void escuchar() {
+-        detenerEscuchas();
+-
+-        // Perfil: usuarios/{uid}. Cada cambio (local o remoto) vuelve a pintar la pantalla.
+-        escuchaPerfil = perfilRepo.escuchar(uid, (snap, error) -> {
+-            if (error != null) { tvEstadoGuardado.setText(ErroresFirebase.mensaje(error)); return; }
+-            if (snap == null) return;
+-
+-            tvNombre.setText(nombreParaMostrar(snap.getString("nombre")));
+-
+-            // No pisamos lo que el usuario está escribiendo en este momento
+-            String remota = snap.getString("descripcion");
+-            if (remota == null) remota = "";
+-            if (!etDescripcion.hasFocus() && !remota.equals(etDescripcion.getText().toString())) {
+-                cargandoDesdeServidor = true;
+-                etDescripcion.setText(remota);
+-                cargandoDesdeServidor = false;
+-                ultimaDescripcionGuardada = remota;
+-            }
+-
+-            // snap.get() devuelve Object: filtramos para evitar un cast sin verificar
+-            List<String> nuevas = new ArrayList<>();
+-            Object crudo = snap.get("habilidades");
+-            if (crudo instanceof List) {
+-                for (Object o : (List<?>) crudo) if (o instanceof String) nuevas.add((String) o);
+-            }
+-            mostrarHabilidades(nuevas);
+-        });
+-
+-        // Proyectos: misma consulta que MainActivity (whereEqualTo userId), sin tocar el repositorio
+-        escuchaProyectos = proyectoRepo.consultaPropios(uid).addSnapshotListener((snapshot, error) -> {
+-            if (error != null) { adapter.mostrar(new ArrayList<>()); avisar(ErroresFirebase.mensaje(error)); return; }
+-            if (snapshot == null) return;
+-            ArrayList<Proyecto> proyectos = new ArrayList<>();
+-            for (DocumentSnapshot doc : snapshot.getDocuments()) {
+-                Proyecto p = doc.toObject(Proyecto.class);
+-                if (p != null && uid.equals(p.getUserId())) {
+-                    p.setId(doc.getId());   // el id es @Exclude: hay que asignarlo a mano
+-                    proyectos.add(p);
+-                }
+-            }
+-            Collections.sort(proyectos, (a, b) ->
+-                    Objects.toString(a.getTitulo(), "").compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
+-            adapter.mostrar(proyectos);
+-            tvSinProyectos.setVisibility(proyectos.isEmpty() ? View.VISIBLE : View.GONE);
+-        });
+-    }
+-
+-    private void detenerEscuchas() {
+-        if (escuchaPerfil != null) { escuchaPerfil.remove(); escuchaPerfil = null; }
+-        if (escuchaProyectos != null) { escuchaProyectos.remove(); escuchaProyectos = null; }
+-    }
+-
+-    // ---------- Guardado automático ----------
+-
+-    private void guardarDescripcionAhora() {
+-        handler.removeCallbacks(tareaGuardado);
+-        // No usamos exigirSesion() aquí: podríamos estar en onStop y no queremos navegar
+-        if (uid == null || auth.getCurrentUser() == null) return;
+-
+-        String texto = etDescripcion.getText().toString().trim();
+-        if (texto.equals(ultimaDescripcionGuardada)) return;   // sin cambios reales: ahorra escrituras
+-
+-        String anterior = ultimaDescripcionGuardada;
+-        ultimaDescripcionGuardada = texto;
+-        tvEstadoGuardado.setText(R.string.perfil_guardando);
+-        perfilRepo.guardarDescripcion(uid, texto).addOnCompleteListener(this, task -> {
+-            if (task.isSuccessful()) {
+-                tvEstadoGuardado.setText(R.string.perfil_guardado);
+-            } else {
+-                ultimaDescripcionGuardada = anterior;   // permite reintentar en el próximo cambio
+-                tvEstadoGuardado.setText(ErroresFirebase.mensaje(task.getException()));
+-            }
+-        });
+-    }
+-
+-    // ---------- Habilidades ----------
+-
+-    private void agregarHabilidad() {
+-        String h = etHabilidad.getText().toString().trim();
+-        if (h.isEmpty()) return;
+-        for (String existente : habilidades) {
+-            if (existente.equalsIgnoreCase(h)) {
+-                etHabilidad.setError(getString(R.string.perfil_habilidad_repetida)); return;
+-            }
+-        }
+-        if (habilidades.size() >= PerfilRepositorio.MAX_HABILIDADES) {
+-            avisar(getString(R.string.perfil_limite_habilidades, PerfilRepositorio.MAX_HABILIDADES)); return;
+-        }
+-        etHabilidad.setText("");
+-        // No tocamos la UI aquí: el listener del perfil recibe el cambio local al instante
+-        perfilRepo.agregarHabilidad(uid, h)
+-                .addOnFailureListener(this, e -> avisar(ErroresFirebase.mensaje(e)));
+-    }
+-
+-    private void quitarHabilidad(String h) {
+-        perfilRepo.quitarHabilidad(uid, h)
+-                .addOnFailureListener(this, e -> avisar(ErroresFirebase.mensaje(e)));
+-    }
+-
+-    private void mostrarHabilidades(List<String> nuevas) {
+-        habilidades = nuevas;
+-        chipsHabilidades.removeAllViews();
+-        for (String h : nuevas) {
+-            Chip chip = new Chip(this);
+-            chip.setText(h);
+-            chip.setCloseIconVisible(true);
+-            chip.setCloseIconContentDescription(getString(R.string.perfil_quitar_habilidad, h));
+-            chip.setOnCloseIconClickListener(v -> quitarHabilidad(h));
+-            chipsHabilidades.addView(chip);
+-        }
+-        tvSinHabilidades.setVisibility(nuevas.isEmpty() ? View.VISIBLE : View.GONE);
+-    }
+-
+-    // ---------- Nombre ----------
+-
+-    // Prioridad: nombre guardado en Firestore > displayName de Auth > parte local del correo
+-    private String nombreParaMostrar(String guardado) {
+-        if (guardado != null && !guardado.trim().isEmpty()) return guardado.trim();
+-        FirebaseUser u = auth.getCurrentUser();
+-        if (u != null && u.getDisplayName() != null && !u.getDisplayName().trim().isEmpty())
+-            return u.getDisplayName().trim();
+-        String correo = u != null ? u.getEmail() : null;
+-        if (correo != null && correo.contains("@")) return correo.substring(0, correo.indexOf('@'));
+-        return "Usuario";
+-    }
+-
+-    // ---------- ProyectoAdapter.Acciones (reutilización del adapter existente) ----------
+-
+-    @Override public void editar(Proyecto p) {
+-        if (exigirSesion())
+-            startActivity(new Intent(this, ProyectoFormActivity.class).putExtra("proyectoId", p.getId()));
+-    }
+-
+-    @Override public void eliminar(Proyecto p) {
+-        if (eliminando) return;
+-        new MaterialAlertDialogBuilder(this)
+-                .setTitle(R.string.perfil_eliminar_titulo)
+-                .setMessage(getString(R.string.perfil_eliminar_mensaje, p.getTitulo()))
+-                .setNegativeButton(R.string.cancel, null)
+-                .setPositiveButton(R.string.delete, (dialog, which) -> {
+-                    if (eliminando || !exigirSesion()) return;
+-                    if (!ErroresFirebase.hayInternet(this)) { avisar(getString(R.string.perfil_sin_conexion)); return; }
+-                    eliminando = true;
+-                    proyectoRepo.eliminar(p.getId()).addOnCompleteListener(this, task -> {
+-                        eliminando = false;
+-                        avisar(task.isSuccessful() ? getString(R.string.perfil_proyecto_eliminado)
+-                                : ErroresFirebase.mensaje(task.getException()));
+-                    });
+-                }).show();
+-    }
+-}
+diff --git a/app/src/main/java/cl/workco/app/PerfilRepositorio.java b/app/src/main/java/cl/workco/app/PerfilRepositorio.java
+deleted file mode 100644
+index bec2a0e4ded5c17b4f9d3f94e0dcbe230e96e01c..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/PerfilRepositorio.java
++++ /dev/null
+@@ -1,57 +0,0 @@
+-package cl.workco.app;
+-
+-import com.google.android.gms.tasks.Task;
+-import com.google.android.gms.tasks.Tasks;
+-import com.google.firebase.auth.FirebaseAuth;
+-import com.google.firebase.auth.FirebaseUser;
+-import com.google.firebase.firestore.DocumentReference;
+-import com.google.firebase.firestore.DocumentSnapshot;
+-import com.google.firebase.firestore.EventListener;
+-import com.google.firebase.firestore.FieldValue;
+-import com.google.firebase.firestore.FirebaseFirestore;
+-import com.google.firebase.firestore.ListenerRegistration;
+-import com.google.firebase.firestore.SetOptions;
+-import java.util.Collections;
+-
+-/** Acceso a Firestore para el perfil: documento usuarios/{uid}. */
+-public class PerfilRepositorio {
+-    public static final String COLLECTION_NAME = "usuarios";
+-    public static final int MAX_DESCRIPCION = 300;
+-    public static final int MAX_HABILIDADES = 20;
+-
+-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+-
+-    private DocumentReference doc(String uid) {
+-        return db.collection(COLLECTION_NAME).document(uid);
+-    }
+-
+-    // Misma verificación de sesión que usa ProyectoRepositorio
+-    private boolean sesionValida(String uid) {
+-        FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+-        return u != null && u.getUid().equals(uid);
+-    }
+-
+-    /** Escucha el documento en tiempo real. Quien llama debe hacer remove() del registro. */
+-    public ListenerRegistration escuchar(String uid, EventListener<DocumentSnapshot> listener) {
+-        return doc(uid).addSnapshotListener(listener);
+-    }
+-
+-    /** merge: crea el documento si no existe y no pisa los demás campos. */
+-    public Task<Void> guardarDescripcion(String uid, String descripcion) {
+-        if (!sesionValida(uid)) return Tasks.forException(new SecurityException("Sesión inválida"));
+-        return doc(uid).set(Collections.singletonMap("descripcion", descripcion), SetOptions.merge());
+-    }
+-
+-    /** arrayUnion es atómico: no hay que leer la lista antes de modificarla. */
+-    public Task<Void> agregarHabilidad(String uid, String habilidad) {
+-        if (!sesionValida(uid)) return Tasks.forException(new SecurityException("Sesión inválida"));
+-        return doc(uid).set(Collections.singletonMap("habilidades", FieldValue.arrayUnion(habilidad)),
+-                SetOptions.merge());
+-    }
+-
+-    public Task<Void> quitarHabilidad(String uid, String habilidad) {
+-        if (!sesionValida(uid)) return Tasks.forException(new SecurityException("Sesión inválida"));
+-        return doc(uid).set(Collections.singletonMap("habilidades", FieldValue.arrayRemove(habilidad)),
+-                SetOptions.merge());
+-    }
+-}
+diff --git a/app/src/main/java/cl/workco/app/ProyectoFormActivity.java b/app/src/main/java/cl/workco/app/ProyectoFormActivity.java
+deleted file mode 100644
+index 4af2da43abe08288ca5ffa06ef94ee5cb27219e8..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/ProyectoFormActivity.java
++++ /dev/null
+@@ -1,91 +0,0 @@
+-package cl.workco.app;
+-
+-import android.os.Bundle;
+-import android.view.View;
+-import android.widget.EditText;
+-import android.widget.Spinner;
+-import android.widget.TextView;
+-
+-public class ProyectoFormActivity extends BaseActivity {
+-    private final ProyectoRepositorio repo = new ProyectoRepositorio();
+-    private EditText titulo, descripcion, categoria;
+-    private Spinner estado;
+-    private String id;
+-    private boolean editar, cargado, guardando;
+-
+-    @Override protected void onCreate(Bundle state) {
+-        super.onCreate(state);
+-        prepararPantalla(R.layout.activity_proyecto_form);
+-        titulo = findViewById(R.id.title); descripcion = findViewById(R.id.description);
+-        categoria = findViewById(R.id.category); estado = findViewById(R.id.status);
+-        String recibido = getIntent().getStringExtra("proyectoId");
+-        editar = recibido != null;
+-        id = editar ? recibido : state != null ? state.getString("id") : repo.nuevoId();
+-        cargado = !editar || state != null && state.getBoolean("cargado");
+-        ((TextView) findViewById(R.id.heading)).setText(editar ? R.string.edit_project : R.string.new_project);
+-        findViewById(R.id.save).setOnClickListener(v -> guardar());
+-        findViewById(R.id.cancel).setOnClickListener(v -> finish());
+-    }
+-
+-    @Override protected void onStart() {
+-        super.onStart();
+-        guardando = false;
+-        if (!exigirSesion()) return;
+-        if (!cargado) cargar(); else ocupado(false);
+-    }
+-
+-    private void cargar() {
+-        ocupado(true);
+-        ((TextView) findViewById(R.id.message)).setText("Cargando proyecto desde el servidor…");
+-        repo.obtener(id).addOnCompleteListener(this, task -> {
+-            if (!task.isSuccessful()) { avisar(ErroresFirebase.mensaje(task.getException())); finish(); return; }
+-            Proyecto p = task.getResult().toObject(Proyecto.class);
+-            if (p == null || auth.getCurrentUser() == null
+-                    || !auth.getCurrentUser().getUid().equals(p.getUserId())) {
+-                avisar("Proyecto inexistente o sin permiso."); finish(); return;
+-            }
+-            titulo.setText(p.getTitulo()); descripcion.setText(p.getDescripcion()); categoria.setText(p.getCategoria());
+-            String[] estados = getResources().getStringArray(R.array.states);
+-            for (int i = 0; i < estados.length; i++) if (estados[i].equals(p.getEstado())) estado.setSelection(i);
+-            cargado = true; ocupado(false);
+-            ((TextView) findViewById(R.id.message)).setText("");
+-        });
+-    }
+-
+-    private void guardar() {
+-        if (guardando || !cargado || !exigirSesion()) return;
+-        String t = titulo.getText().toString().trim();
+-        String d = descripcion.getText().toString().trim();
+-        String c = categoria.getText().toString().trim();
+-        if (!validar(titulo, t, 80) || !validar(descripcion, d, 500) || !validar(categoria, c, 40)) return;
+-        if (!ErroresFirebase.hayInternet(this)) { avisar("Sin conexión. Conecta a internet para guardar."); return; }
+-        Proyecto p = new Proyecto(id, auth.getCurrentUser().getUid(), t, d, c, estado.getSelectedItem().toString());
+-        guardando = true; ocupado(true);
+-        ((TextView) findViewById(R.id.message)).setText("Enviando. Si se corta internet, espera a reconectar. El éxito se confirma al recibir respuesta del servidor.");
+-        repo.guardar(p, editar).addOnCompleteListener(this, task -> {
+-            guardando = false; ocupado(false);
+-            if (task.isSuccessful()) { avisar("Proyecto guardado en el servidor."); finish(); }
+-            else ((TextView) findViewById(R.id.message)).setText(ErroresFirebase.mensaje(task.getException()));
+-        });
+-    }
+-
+-    private boolean validar(EditText campo, String texto, int max) {
+-        if (texto.isEmpty() || texto.length() > max) {
+-            campo.setError("Obligatorio: entre 1 y " + max + " caracteres"); campo.requestFocus(); return false;
+-        }
+-        return true;
+-    }
+-
+-    private void ocupado(boolean valor) {
+-        findViewById(R.id.progress).setVisibility(valor ? View.VISIBLE : View.GONE);
+-        findViewById(R.id.save).setEnabled(!valor && cargado);
+-        findViewById(R.id.cancel).setEnabled(!guardando);
+-        titulo.setEnabled(!valor); descripcion.setEnabled(!valor);
+-        categoria.setEnabled(!valor); estado.setEnabled(!valor);
+-    }
+-
+-    @Override protected void onSaveInstanceState(Bundle out) {
+-        out.putString("id", id); out.putBoolean("cargado", cargado);
+-        super.onSaveInstanceState(out);
+-    }
+-}
+diff --git a/app/src/main/java/cl/workco/app/ProyectoRepositorio.java b/app/src/main/java/cl/workco/app/ProyectoRepositorio.java
+deleted file mode 100644
+index 1b1ee41602cd8c2baafb427d8465563bb4b21b6f..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/ProyectoRepositorio.java
++++ /dev/null
+@@ -1,51 +0,0 @@
+-package cl.workco.app;
+-
+-import com.google.android.gms.tasks.Task;
+-import com.google.android.gms.tasks.Tasks;
+-import com.google.firebase.auth.FirebaseAuth;
+-import com.google.firebase.firestore.DocumentSnapshot;
+-import com.google.firebase.firestore.FirebaseFirestore;
+-import com.google.firebase.firestore.Query;
+-import com.google.firebase.firestore.Source;
+-import java.util.HashMap;
+-import java.util.Map;
+-
+-public class ProyectoRepositorio {
+-    public static final String COLLECTION_NAME = "proyectos";
+-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+-
+-    public String nuevoId() {
+-        return db.collection(COLLECTION_NAME).document().getId();
+-    }
+-
+-    public Query consultaPropios(String uid) {
+-        return db.collection(COLLECTION_NAME).whereEqualTo("userId", uid);
+-    }
+-
+-    public Task<DocumentSnapshot> obtener(String id) {
+-        return db.collection(COLLECTION_NAME).document(id).get(Source.SERVER);
+-    }
+-
+-    public Task<Void> guardar(Proyecto p, boolean editar) {
+-        if (FirebaseAuth.getInstance().getCurrentUser() == null
+-                || !FirebaseAuth.getInstance().getCurrentUser().getUid().equals(p.getUserId())) {
+-            return Tasks.forException(new SecurityException("Sesión inválida"));
+-        }
+-        if (!editar) {
+-            return db.collection(COLLECTION_NAME).document(p.getId()).set(p);
+-        }
+-        Map<String, Object> cambios = new HashMap<>();
+-        cambios.put("titulo", p.getTitulo());
+-        cambios.put("descripcion", p.getDescripcion());
+-        cambios.put("categoria", p.getCategoria());
+-        cambios.put("estado", p.getEstado());
+-        return db.collection(COLLECTION_NAME).document(p.getId()).update(cambios);
+-    }
+-
+-    public Task<Void> eliminar(String id) {
+-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+-            return Tasks.forException(new SecurityException("Sesión inválida"));
+-        }
+-        return db.collection(COLLECTION_NAME).document(id).delete();
+-    }
+-}
+diff --git a/app/src/main/java/cl/workco/app/RegistroActivity.java b/app/src/main/java/cl/workco/app/RegistroActivity.java
+deleted file mode 100644
+index 31fcfa5ed511f2efa305e4432c74e1d0a8c634ea..0000000000000000000000000000000000000000
+--- a/app/src/main/java/cl/workco/app/RegistroActivity.java
++++ /dev/null
+@@ -1,58 +0,0 @@
+-package cl.workco.app;
+-
+-import android.os.Bundle;
+-import android.util.Patterns;
+-import android.view.View;
+-import android.widget.Button;
+-import android.widget.EditText;
+-import android.widget.TextView;
+-
+-public class RegistroActivity extends BaseActivity {
+-    private EditText email, password, confirm;
+-    private Button submit, switchScreen;
+-
+-    @Override protected void onCreate(Bundle state) {
+-        super.onCreate(state);
+-        prepararPantalla(R.layout.activity_auth);
+-        ((TextView) findViewById(R.id.heading)).setText(R.string.register);
+-        findViewById(R.id.confirmBox).setVisibility(View.VISIBLE);
+-        email = findViewById(R.id.email); password = findViewById(R.id.password);
+-        confirm = findViewById(R.id.confirm);
+-        submit = findViewById(R.id.submit); submit.setText(R.string.register);
+-        switchScreen = findViewById(R.id.switchScreen); switchScreen.setText(R.string.to_login);
+-        submit.setOnClickListener(v -> registrar());
+-        switchScreen.setOnClickListener(v -> finish());
+-    }
+-
+-    @Override protected void onStart() {
+-        super.onStart();
+-        ocupado(false);
+-        if (auth.getCurrentUser() != null) navegar(MainActivity.class);
+-    }
+-
+-    private void registrar() {
+-        String correo = email.getText().toString().trim();
+-        String clave = password.getText().toString();
+-        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+-            email.setError("Ingresa un correo válido"); email.requestFocus(); return;
+-        }
+-        if (clave.trim().isEmpty() || clave.length() < 6) {
+-            password.setError("Usa al menos 6 caracteres"); password.requestFocus(); return;
+-        }
+-        if (!clave.equals(confirm.getText().toString())) {
+-            confirm.setError("Las contraseñas no coinciden"); confirm.requestFocus(); return;
+-        }
+-        if (!ErroresFirebase.hayInternet(this)) { avisar("Sin conexión a internet."); return; }
+-        ocupado(true);
+-        auth.createUserWithEmailAndPassword(correo, clave).addOnCompleteListener(this, task -> {
+-            ocupado(false);
+-            if (task.isSuccessful()) navegar(MainActivity.class);
+-            else avisar(ErroresFirebase.mensaje(task.getException()));
+-        });
+-    }
+-
+-    private void ocupado(boolean valor) {
+-        findViewById(R.id.progress).setVisibility(valor ? View.VISIBLE : View.GONE);
+-        submit.setEnabled(!valor); switchScreen.setEnabled(!valor);
+-    }
+-}
+diff --git a/app/src/main/java/cl/workco/app/data/AuthRepositorio.java b/app/src/main/java/cl/workco/app/data/AuthRepositorio.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0b14abd5f30afa8d2b281dc22fd8c3b0e347bbf
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/AuthRepositorio.java
+@@ -0,0 +1,37 @@
++package cl.workco.app.data;
++
++import cl.workco.app.model.Usuario;
++import com.google.firebase.auth.FirebaseAuth;
++import com.google.firebase.auth.FirebaseUser;
++
++public class AuthRepositorio {
++    private FirebaseAuth auth;
++
++    public AuthRepositorio() { }
++
++    private FirebaseAuth auth() {
++        if (auth == null) auth = FirebaseAuth.getInstance();
++        return auth;
++    }
++
++    public Usuario usuarioActual() {
++        FirebaseUser u = auth().getCurrentUser();
++        return u == null ? null : new Usuario(u.getUid(), u.getEmail(), u.getDisplayName());
++    }
++
++    public void ingresar(String correo, String clave, Receptor<Usuario> receptor) {
++        auth().signInWithEmailAndPassword(correo, clave).addOnCompleteListener(t -> {
++            if (t.isSuccessful()) receptor.recibir(Resultado.exito(usuarioActual()));
++            else receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(t.getException())));
++        });
++    }
++
++    public void registrar(String correo, String clave, Receptor<Usuario> receptor) {
++        auth().createUserWithEmailAndPassword(correo, clave).addOnCompleteListener(t -> {
++            if (t.isSuccessful()) receptor.recibir(Resultado.exito(usuarioActual()));
++            else receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(t.getException())));
++        });
++    }
++
++    public void cerrarSesion() { auth().signOut(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/data/ComunidadRepositorio.java b/app/src/main/java/cl/workco/app/data/ComunidadRepositorio.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ed11fd8ab47aa324b26f6e31eb871bf0abde7cf
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/ComunidadRepositorio.java
+@@ -0,0 +1,52 @@
++package cl.workco.app.data;
++
++import cl.workco.app.model.Comunidad;
++import cl.workco.app.model.Proyecto;
++import com.google.firebase.firestore.DocumentSnapshot;
++import com.google.firebase.firestore.FirebaseFirestore;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++public class ComunidadRepositorio {
++    private FirebaseFirestore db;
++
++    private FirebaseFirestore db() {
++        if (db == null) db = FirebaseFirestore.getInstance();
++        return db;
++    }
++
++    public void cargar(Receptor<Comunidad> receptor) {
++        db().collection("proyectos").get().addOnCompleteListener(t -> {
++            if (!t.isSuccessful()) { receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(t.getException()))); return; }
++            List<Proyecto> proyectos = new ArrayList<>();
++            Set<String> uids = new HashSet<>();
++            for (DocumentSnapshot doc : t.getResult().getDocuments()) {
++                Proyecto p = doc.toObject(Proyecto.class);
++                if (p == null) continue;
++                p.setId(doc.getId());
++                proyectos.add(p);
++                if (p.getUserId() != null) uids.add(p.getUserId());
++            }
++            cargarAutores(proyectos, uids, receptor);
++        });
++    }
++
++    private void cargarAutores(List<Proyecto> proyectos, Set<String> uids, Receptor<Comunidad> receptor) {
++        Map<String, String> autores = new HashMap<>();
++        if (uids.isEmpty()) { receptor.recibir(Resultado.exito(new Comunidad(proyectos, autores))); return; }
++        int[] pendientes = {uids.size()};
++        for (String uid : uids) {
++            db().collection("usuarios").document(uid).get().addOnCompleteListener(t -> {
++                if (t.isSuccessful() && t.getResult() != null) {
++                    String nombre = t.getResult().getString("nombre");
++                    if (nombre != null && !nombre.trim().isEmpty()) autores.put(uid, nombre.trim());
++                }
++                if (--pendientes[0] == 0) receptor.recibir(Resultado.exito(new Comunidad(proyectos, autores)));
++            });
++        }
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/data/ConexionRepositorio.java b/app/src/main/java/cl/workco/app/data/ConexionRepositorio.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e1f189f6b3bc2d12f701c1b1e4940879458508e
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/ConexionRepositorio.java
+@@ -0,0 +1,21 @@
++package cl.workco.app.data;
++
++import android.content.Context;
++import android.net.ConnectivityManager;
++import android.net.NetworkCapabilities;
++
++public class ConexionRepositorio {
++    private final Context contexto;
++
++    protected ConexionRepositorio() { this.contexto = null; }
++
++    public ConexionRepositorio(Context contexto) { this.contexto = contexto.getApplicationContext(); }
++
++    public boolean hayInternet() {
++        if (contexto == null) return false;
++        ConnectivityManager cm = (ConnectivityManager) contexto.getSystemService(Context.CONNECTIVITY_SERVICE);
++        if (cm == null) return false;
++        NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
++        return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/ErroresFirebase.java b/app/src/main/java/cl/workco/app/data/ErroresFirebase.java
+similarity index 82%
+rename from app/src/main/java/cl/workco/app/ErroresFirebase.java
+rename to app/src/main/java/cl/workco/app/data/ErroresFirebase.java
+index 207be3baa311578d9aa5cb48404b3481246374d9..7e62158ec25d0303c0b180f4353b082612e4e004 100644
+--- a/app/src/main/java/cl/workco/app/ErroresFirebase.java
++++ b/app/src/main/java/cl/workco/app/data/ErroresFirebase.java
+@@ -1,8 +1,7 @@
+-package cl.workco.app;
++package cl.workco.app.data;
++
++
+ 
+-import android.content.Context;
+-import android.net.ConnectivityManager;
+-import android.net.NetworkCapabilities;
+ import com.google.firebase.FirebaseNetworkException;
+ import com.google.firebase.FirebaseTooManyRequestsException;
+ import com.google.firebase.auth.FirebaseAuthException;
+@@ -11,13 +10,6 @@ import com.google.firebase.firestore.FirebaseFirestoreException;
+ public final class ErroresFirebase {
+     private ErroresFirebase() { }
+ 
+-    public static boolean hayInternet(Context context) {
+-        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+-        if (cm == null) return false;
+-        NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+-        return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+-    }
+-
+     public static String mensaje(Exception e) {
+         if (e instanceof FirebaseTooManyRequestsException) return "Demasiados intentos. Espera unos minutos.";
+         if (e instanceof FirebaseNetworkException) return "Sin conexión. Revisa tu internet e intenta otra vez.";
+diff --git a/app/src/main/java/cl/workco/app/data/PerfilRepositorio.java b/app/src/main/java/cl/workco/app/data/PerfilRepositorio.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..38ed62be1a2c81eac3d7456608bea5e27ca885f9
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/PerfilRepositorio.java
+@@ -0,0 +1,59 @@
++package cl.workco.app.data;
++
++import cl.workco.app.model.Perfil;
++import com.google.android.gms.tasks.Task;
++import com.google.firebase.auth.FirebaseAuth;
++import com.google.firebase.firestore.FieldValue;
++import com.google.firebase.firestore.FirebaseFirestore;
++import com.google.firebase.firestore.ListenerRegistration;
++import com.google.firebase.firestore.SetOptions;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++public class PerfilRepositorio {
++    public static final String COLLECTION_NAME = "usuarios";
++    private FirebaseFirestore db;
++
++    private FirebaseFirestore db() {
++        if (db == null) db = FirebaseFirestore.getInstance();
++        return db;
++    }
++
++    public Suscripcion escuchar(String uid, Receptor<Perfil> receptor) {
++        ListenerRegistration registro = db().collection(COLLECTION_NAME).document(uid).addSnapshotListener((snap, error) -> {
++            if (error != null) { receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(error))); return; }
++            if (snap == null) return;
++            List<String> habilidades = new ArrayList<>();
++            Object crudo = snap.get("habilidades");
++            if (crudo instanceof List<?>) {
++                for (Object valor : (List<?>) crudo) if (valor instanceof String) habilidades.add((String) valor);
++            }
++            receptor.recibir(Resultado.exito(new Perfil(snap.getString("nombre"), snap.getString("descripcion"), habilidades)));
++        });
++        return registro::remove;
++    }
++
++    public void guardarDescripcion(String uid, String descripcion, Receptor<Void> receptor) {
++        escribir(uid, "descripcion", descripcion, receptor);
++    }
++
++    public void agregarHabilidad(String uid, String habilidad, Receptor<Void> receptor) {
++        escribir(uid, "habilidades", FieldValue.arrayUnion(habilidad), receptor);
++    }
++
++    public void quitarHabilidad(String uid, String habilidad, Receptor<Void> receptor) {
++        escribir(uid, "habilidades", FieldValue.arrayRemove(habilidad), receptor);
++    }
++
++    private void escribir(String uid, String campo, Object valor, Receptor<Void> receptor) {
++        if (FirebaseAuth.getInstance().getCurrentUser() == null
++                || !FirebaseAuth.getInstance().getCurrentUser().getUid().equals(uid)) {
++            receptor.recibir(Resultado.fallo("Tu sesión no es válida. Vuelve a iniciar sesión.")); return;
++        }
++        Task<Void> tarea = db().collection(COLLECTION_NAME).document(uid)
++                .set(Collections.singletonMap(campo, valor), SetOptions.merge());
++        tarea.addOnCompleteListener(t -> receptor.recibir(t.isSuccessful() ? Resultado.exito(null)
++                : Resultado.fallo(ErroresFirebase.mensaje(t.getException()))));
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/data/ProyectoRepositorio.java b/app/src/main/java/cl/workco/app/data/ProyectoRepositorio.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f9c72b16a0016d448bb781467daf988e58dbbf7
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/ProyectoRepositorio.java
+@@ -0,0 +1,84 @@
++package cl.workco.app.data;
++
++import cl.workco.app.model.ListaProyectos;
++import cl.workco.app.model.Proyecto;
++import com.google.firebase.auth.FirebaseAuth;
++import com.google.firebase.firestore.DocumentSnapshot;
++import com.google.firebase.firestore.FirebaseFirestore;
++import com.google.firebase.firestore.ListenerRegistration;
++import com.google.firebase.firestore.MetadataChanges;
++import com.google.firebase.firestore.Source;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++
++public class ProyectoRepositorio {
++    public static final String COLLECTION_NAME = "proyectos";
++    private FirebaseFirestore db;
++
++    private FirebaseFirestore db() {
++        if (db == null) db = FirebaseFirestore.getInstance();
++        return db;
++    }
++
++    public String nuevoId() { return db().collection(COLLECTION_NAME).document().getId(); }
++
++    public Suscripcion escucharPropios(String uid, Receptor<ListaProyectos> receptor) {
++        ListenerRegistration registro = db().collection(COLLECTION_NAME).whereEqualTo("userId", uid)
++                .addSnapshotListener(MetadataChanges.INCLUDE, (snapshot, error) -> {
++                    if (error != null) { receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(error))); return; }
++                    if (snapshot == null) return;
++                    List<Proyecto> proyectos = new ArrayList<>();
++                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
++                        Proyecto p = doc.toObject(Proyecto.class);
++                        if (p != null && uid.equals(p.getUserId())) {
++                            p.setId(doc.getId());
++                            proyectos.add(p);
++                        }
++                    }
++                    receptor.recibir(Resultado.exito(new ListaProyectos(proyectos,
++                            snapshot.getMetadata().isFromCache(), snapshot.getMetadata().hasPendingWrites())));
++                });
++        return registro::remove;
++    }
++
++    public void obtener(String id, Receptor<Proyecto> receptor) {
++        db().collection(COLLECTION_NAME).document(id).get(Source.SERVER).addOnCompleteListener(t -> {
++            if (!t.isSuccessful()) { receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(t.getException()))); return; }
++            Proyecto p = t.getResult().toObject(Proyecto.class);
++            if (p != null) p.setId(t.getResult().getId());
++            receptor.recibir(Resultado.exito(p));
++        });
++    }
++
++    public void guardar(Proyecto p, boolean editar, Receptor<Void> receptor) {
++        if (!sesionValida(p.getUserId())) {
++            receptor.recibir(Resultado.fallo("Tu sesión no es válida. Vuelve a iniciar sesión.")); return;
++        }
++        Map<String, Object> cambios = new HashMap<>();
++        cambios.put("titulo", p.getTitulo());
++        cambios.put("descripcion", p.getDescripcion());
++        cambios.put("categoria", p.getCategoria());
++        cambios.put("estado", p.getEstado());
++        if (!editar) cambios.put("userId", p.getUserId());
++        (editar ? db().collection(COLLECTION_NAME).document(p.getId()).update(cambios)
++                : db().collection(COLLECTION_NAME).document(p.getId()).set(cambios))
++                .addOnCompleteListener(t -> receptor.recibir(t.isSuccessful() ? Resultado.exito(null)
++                        : Resultado.fallo(ErroresFirebase.mensaje(t.getException()))));
++    }
++
++    public void eliminar(String id, String uid, Receptor<Void> receptor) {
++        if (!sesionValida(uid)) {
++            receptor.recibir(Resultado.fallo("Tu sesión no es válida. Vuelve a iniciar sesión.")); return;
++        }
++        db().collection(COLLECTION_NAME).document(id).delete().addOnCompleteListener(t ->
++                receptor.recibir(t.isSuccessful() ? Resultado.exito(null)
++                        : Resultado.fallo(ErroresFirebase.mensaje(t.getException()))));
++    }
++
++    private boolean sesionValida(String uid) {
++        return FirebaseAuth.getInstance().getCurrentUser() != null
++                && FirebaseAuth.getInstance().getCurrentUser().getUid().equals(uid);
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/data/Receptor.java b/app/src/main/java/cl/workco/app/data/Receptor.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b1fd6d131377bcddcde30a026feaac33739c973
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/Receptor.java
+@@ -0,0 +1,5 @@
++package cl.workco.app.data;
++
++public interface Receptor<T> {
++    void recibir(Resultado<T> resultado);
++}
+diff --git a/app/src/main/java/cl/workco/app/data/Resultado.java b/app/src/main/java/cl/workco/app/data/Resultado.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5a4ddcb12f471eab899adac9074eaf063c57206
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/Resultado.java
+@@ -0,0 +1,17 @@
++package cl.workco.app.data;
++
++public final class Resultado<T> {
++    private final T dato;
++    private final String error;
++
++    private Resultado(T dato, String error) {
++        this.dato = dato;
++        this.error = error;
++    }
++
++    public static <T> Resultado<T> exito(T dato) { return new Resultado<>(dato, null); }
++    public static <T> Resultado<T> fallo(String error) { return new Resultado<>(null, error); }
++    public boolean esExitoso() { return error == null; }
++    public T getDato() { return dato; }
++    public String getError() { return error; }
++}
+diff --git a/app/src/main/java/cl/workco/app/data/Suscripcion.java b/app/src/main/java/cl/workco/app/data/Suscripcion.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..82b121ceff563503546d7771c58d18a01b16d592
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/data/Suscripcion.java
+@@ -0,0 +1,5 @@
++package cl.workco.app.data;
++
++public interface Suscripcion {
++    void cancelar();
++}
+diff --git a/app/src/main/java/cl/workco/app/model/Comunidad.java b/app/src/main/java/cl/workco/app/model/Comunidad.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5310f509510886d8759cbc0780e9cf4305f7384
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/model/Comunidad.java
+@@ -0,0 +1,20 @@
++package cl.workco.app.model;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++
++public final class Comunidad {
++    private final List<Proyecto> proyectos;
++    private final Map<String, String> autores;
++
++    public Comunidad(List<Proyecto> proyectos, Map<String, String> autores) {
++        this.proyectos = Collections.unmodifiableList(new ArrayList<>(proyectos));
++        this.autores = Collections.unmodifiableMap(new HashMap<>(autores));
++    }
++
++    public List<Proyecto> getProyectos() { return proyectos; }
++    public Map<String, String> getAutores() { return autores; }
++}
+diff --git a/app/src/main/java/cl/workco/app/model/ListaProyectos.java b/app/src/main/java/cl/workco/app/model/ListaProyectos.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c1f8d7670db8cdb34db8e23a576f8ba4b294ac1
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/model/ListaProyectos.java
+@@ -0,0 +1,20 @@
++package cl.workco.app.model;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++public final class ListaProyectos {
++    private final List<Proyecto> proyectos;
++    private final boolean desdeCache, cambiosPendientes;
++
++    public ListaProyectos(List<Proyecto> proyectos, boolean desdeCache, boolean cambiosPendientes) {
++        this.proyectos = Collections.unmodifiableList(new ArrayList<>(proyectos));
++        this.desdeCache = desdeCache;
++        this.cambiosPendientes = cambiosPendientes;
++    }
++
++    public List<Proyecto> getProyectos() { return proyectos; }
++    public boolean esDesdeCache() { return desdeCache; }
++    public boolean tieneCambiosPendientes() { return cambiosPendientes; }
++}
+diff --git a/app/src/main/java/cl/workco/app/model/Perfil.java b/app/src/main/java/cl/workco/app/model/Perfil.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..df11ff8a4adc83d43d9a63e631621d1eb98efd28
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/model/Perfil.java
+@@ -0,0 +1,23 @@
++package cl.workco.app.model;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++public final class Perfil {
++    public static final int MAX_DESCRIPCION = 300;
++    public static final int MAX_HABILIDADES = 20;
++    public static final int MAX_HABILIDAD = 30;
++    private final String nombre, descripcion;
++    private final List<String> habilidades;
++
++    public Perfil(String nombre, String descripcion, List<String> habilidades) {
++        this.nombre = nombre;
++        this.descripcion = descripcion == null ? "" : descripcion;
++        this.habilidades = Collections.unmodifiableList(new ArrayList<>(habilidades));
++    }
++
++    public String getNombre() { return nombre; }
++    public String getDescripcion() { return descripcion; }
++    public List<String> getHabilidades() { return habilidades; }
++}
+diff --git a/app/src/main/java/cl/workco/app/Proyecto.java b/app/src/main/java/cl/workco/app/model/Proyecto.java
+similarity index 97%
+rename from app/src/main/java/cl/workco/app/Proyecto.java
+rename to app/src/main/java/cl/workco/app/model/Proyecto.java
+index c417dc867d8b2f63666122accb30c236a45e6b42..66fb3c2f51c0584803db321d5edbd6d32929efde 100644
+--- a/app/src/main/java/cl/workco/app/Proyecto.java
++++ b/app/src/main/java/cl/workco/app/model/Proyecto.java
+@@ -1,4 +1,6 @@
+-package cl.workco.app;
++package cl.workco.app.model;
++
++
+ 
+ import com.google.firebase.firestore.Exclude;
+ 
+diff --git a/app/src/main/java/cl/workco/app/model/Usuario.java b/app/src/main/java/cl/workco/app/model/Usuario.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..54adcda38135cdbc64293a667a5fc78f56341241
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/model/Usuario.java
+@@ -0,0 +1,20 @@
++package cl.workco.app.model;
++
++public final class Usuario {
++    private final String uid, correo, nombre;
++
++    public Usuario(String uid, String correo, String nombre) {
++        this.uid = uid;
++        this.correo = correo;
++        this.nombre = nombre;
++    }
++
++    public String getUid() { return uid; }
++    public String getCorreo() { return correo == null ? "" : correo; }
++    public String nombreParaMostrar(String guardado) {
++        if (guardado != null && !guardado.trim().isEmpty()) return guardado.trim();
++        if (nombre != null && !nombre.trim().isEmpty()) return nombre.trim();
++        int arroba = getCorreo().indexOf('@');
++        return arroba > 0 ? correo.substring(0, arroba) : "Usuario";
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/model/Validaciones.java b/app/src/main/java/cl/workco/app/model/Validaciones.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..eecf41181d857ef234f5142b20d5f8b2d6595ea7
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/model/Validaciones.java
+@@ -0,0 +1,42 @@
++package cl.workco.app.model;
++
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.regex.Pattern;
++
++public final class Validaciones {
++    private static final Pattern CORREO = Pattern.compile("^[A-Za-z0-9+_.%\\-]+@[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)+$");
++
++    private Validaciones() { }
++
++    public static Map<String, String> credenciales(String correo, String clave, String confirmacion) {
++        Map<String, String> errores = new LinkedHashMap<>();
++        if (!CORREO.matcher(correo).matches()) errores.put("email", "Ingresa un correo válido");
++        if (clave.trim().isEmpty() || clave.length() < 6) errores.put("password", "Usa al menos 6 caracteres");
++        if (confirmacion != null && !clave.equals(confirmacion)) errores.put("confirm", "Las contraseñas no coinciden");
++        return errores;
++    }
++
++    public static Map<String, String> proyecto(String titulo, String descripcion, String categoria, String estado) {
++        Map<String, String> errores = new LinkedHashMap<>();
++        campo(errores, "title", titulo, 80);
++        campo(errores, "description", descripcion, 500);
++        campo(errores, "category", categoria, 40);
++        if (!"Activo".equals(estado) && !"Completado".equals(estado) && !"Archivado".equals(estado))
++            errores.put("status", "Selecciona un estado válido");
++        return errores;
++    }
++
++    private static void campo(Map<String, String> errores, String campo, String valor, int max) {
++        if (valor.trim().isEmpty() || valor.length() > max)
++            errores.put(campo, "Obligatorio: entre 1 y " + max + " caracteres");
++    }
++
++    public static String habilidad(String nueva, List<String> existentes) {
++        if (nueva.isEmpty() || nueva.length() > Perfil.MAX_HABILIDAD)
++            return "Ingresa una habilidad de 1 a " + Perfil.MAX_HABILIDAD + " caracteres";
++        for (String existente : existentes) if (existente.equalsIgnoreCase(nueva)) return "Ya la agregaste";
++        return existentes.size() >= Perfil.MAX_HABILIDADES ? "Máximo " + Perfil.MAX_HABILIDADES + " habilidades" : null;
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/view/AutenticacionActivity.java b/app/src/main/java/cl/workco/app/view/AutenticacionActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..bac7e44dae92a8f258f1bcc566e24f5b16f5e8e7
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/AutenticacionActivity.java
+@@ -0,0 +1,70 @@
++package cl.workco.app.view;
++
++import android.content.Intent;
++import android.os.Bundle;
++import android.view.View;
++import android.widget.EditText;
++import android.widget.TextView;
++import cl.workco.app.R;
++import cl.workco.app.viewmodel.AutenticacionViewModel;
++import java.util.Map;
++
++public abstract class AutenticacionActivity extends BaseActivity {
++    private EditText email, password, confirm;
++    private AutenticacionViewModel viewModel;
++    private boolean navegando;
++
++    protected abstract boolean esRegistro();
++
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        prepararPantalla(R.layout.activity_auth);
++        viewModel = modelo(AutenticacionViewModel.class);
++        email = findViewById(R.id.email);
++        password = findViewById(R.id.password);
++        confirm = findViewById(R.id.confirm);
++        if (esRegistro()) {
++            ((TextView) findViewById(R.id.heading)).setText(R.string.register);
++            findViewById(R.id.confirmBox).setVisibility(View.VISIBLE);
++            ((TextView) findViewById(R.id.submit)).setText(R.string.register);
++            ((TextView) findViewById(R.id.switchScreen)).setText(R.string.to_login);
++        }
++        findViewById(R.id.submit).setOnClickListener(v -> {
++            if (esRegistro()) viewModel.registrar(email.getText().toString(), password.getText().toString(), confirm.getText().toString());
++            else viewModel.ingresar(email.getText().toString(), password.getText().toString());
++        });
++        findViewById(R.id.switchScreen).setOnClickListener(v -> {
++            if (esRegistro()) finish();
++            else startActivity(new Intent(this, RegistroActivity.class));
++        });
++        viewModel.getOcupado().observe(this, valor -> {
++            findViewById(R.id.progress).setVisibility(valor ? View.VISIBLE : View.GONE);
++            findViewById(R.id.submit).setEnabled(!valor);
++            findViewById(R.id.switchScreen).setEnabled(!valor);
++            email.setEnabled(!valor); password.setEnabled(!valor); confirm.setEnabled(!valor);
++        });
++        viewModel.getErrores().observe(this, this::mostrarErrores);
++        viewModel.getAutenticado().observe(this, valor -> { if (valor) abrirPrincipal(); });
++        observarMensajes(viewModel);
++    }
++
++    private void mostrarErrores(Map<String, String> errores) {
++        email.setError(errores.get("email"));
++        password.setError(errores.get("password"));
++        confirm.setError(errores.get("confirm"));
++        if (errores.containsKey("email")) email.requestFocus();
++        else if (errores.containsKey("password")) password.requestFocus();
++        else if (errores.containsKey("confirm")) confirm.requestFocus();
++    }
++
++    private void abrirPrincipal() {
++        if (navegando) return;
++        navegando = true;
++        navegar(MainActivity.class);
++    }
++
++    @Override protected void onStart() {
++        super.onStart();
++        if (sesion.getUsuario() != null) abrirPrincipal();
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/BaseActivity.java b/app/src/main/java/cl/workco/app/view/BaseActivity.java
+similarity index 61%
+rename from app/src/main/java/cl/workco/app/BaseActivity.java
+rename to app/src/main/java/cl/workco/app/view/BaseActivity.java
+index 7f0a86b1e5c671c6ce818edf02a7daa9fee30cc1..9d48f7f6cd6077061a077106fdb35d7b9eeb5c79 100644
+--- a/app/src/main/java/cl/workco/app/BaseActivity.java
++++ b/app/src/main/java/cl/workco/app/view/BaseActivity.java
+@@ -1,4 +1,7 @@
+-package cl.workco.app;
++package cl.workco.app.view;
++
++import cl.workco.app.R;
++
+ 
+ import android.content.Intent;
+ import android.view.View;
+@@ -8,10 +11,31 @@ import androidx.core.graphics.Insets;
+ import androidx.core.view.ViewCompat;
+ import androidx.core.view.WindowCompat;
+ import androidx.core.view.WindowInsetsCompat;
+-import com.google.firebase.auth.FirebaseAuth;
++import android.os.Bundle;
++import androidx.lifecycle.ViewModel;
++import androidx.lifecycle.ViewModelProvider;
++import cl.workco.app.viewmodel.BaseViewModel;
++import cl.workco.app.viewmodel.FactoriaViewModel;
++import cl.workco.app.viewmodel.SesionViewModel;
+ 
+ public abstract class BaseActivity extends AppCompatActivity {
+-    protected final FirebaseAuth auth = FirebaseAuth.getInstance();
++    protected SesionViewModel sesion;
++    private ViewModelProvider proveedor;
++
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        proveedor = new ViewModelProvider(this, new FactoriaViewModel(getApplication()));
++        sesion = modelo(SesionViewModel.class);
++    }
++
++    protected <T extends ViewModel> T modelo(Class<T> tipo) { return proveedor.get(tipo); }
++
++    protected void observarMensajes(BaseViewModel modelo) {
++        modelo.getMensajes().observe(this, evento -> {
++            String mensaje = evento.consumir();
++            if (mensaje != null) avisar(mensaje);
++        });
++    }
+ 
+     protected void prepararPantalla(int layout) {
+         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+@@ -30,7 +54,7 @@ public abstract class BaseActivity extends AppCompatActivity {
+     }
+ 
+     protected boolean exigirSesion() {
+-        if (auth.getCurrentUser() != null) return true;
++        if (sesion.getUsuario() != null) return true;
+         navegar(LoginActivity.class);
+         return false;
+     }
+diff --git a/app/src/main/java/cl/workco/app/view/ComunidadActivity.java b/app/src/main/java/cl/workco/app/view/ComunidadActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..29972e0850464c1977f00a0623b00970e31ce24e
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/ComunidadActivity.java
+@@ -0,0 +1,38 @@
++package cl.workco.app.view;
++
++import android.os.Bundle;
++import android.view.View;
++import androidx.recyclerview.widget.LinearLayoutManager;
++import androidx.recyclerview.widget.RecyclerView;
++import cl.workco.app.R;
++import cl.workco.app.viewmodel.ComunidadViewModel;
++
++public class ComunidadActivity extends BaseActivity {
++    private ComunidadAdapter adapter;
++    private ComunidadViewModel viewModel;
++
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        prepararPantalla(R.layout.activity_comunidad);
++        viewModel = modelo(ComunidadViewModel.class);
++        adapter = new ComunidadAdapter();
++        RecyclerView list = findViewById(R.id.listComunidad);
++        list.setLayoutManager(new LinearLayoutManager(this));
++        list.setAdapter(adapter);
++        findViewById(R.id.btnVolver).setOnClickListener(v -> finish());
++        viewModel.getComunidad().observe(this, datos -> {
++            adapter.mostrar(datos.getProyectos(), datos.getAutores()); actualizarEstado();
++        });
++        viewModel.getCargando().observe(this, valor -> actualizarEstado());
++        observarMensajes(viewModel);
++    }
++
++    private void actualizarEstado() {
++        boolean carga = Boolean.TRUE.equals(viewModel.getCargando().getValue());
++        findViewById(R.id.progress).setVisibility(carga ? View.VISIBLE : View.GONE);
++        findViewById(R.id.tvVacio).setVisibility(!carga && adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
++    }
++
++    @Override protected void onStart() { super.onStart(); if (exigirSesion()) viewModel.cargar(); }
++    @Override protected void onStop() { viewModel.detener(); super.onStop(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/ComunidadAdapter.java b/app/src/main/java/cl/workco/app/view/ComunidadAdapter.java
+similarity index 95%
+rename from app/src/main/java/cl/workco/app/ComunidadAdapter.java
+rename to app/src/main/java/cl/workco/app/view/ComunidadAdapter.java
+index 7245a630773622b13c3575377d844c5232aa20aa..90cd37d6a2fded991234b19da44ec479e4af3c82 100644
+--- a/app/src/main/java/cl/workco/app/ComunidadAdapter.java
++++ b/app/src/main/java/cl/workco/app/view/ComunidadAdapter.java
+@@ -1,4 +1,8 @@
+-package cl.workco.app;
++package cl.workco.app.view;
++
++import cl.workco.app.R;
++import cl.workco.app.model.Proyecto;
++
+ 
+ import android.view.LayoutInflater;
+ import android.view.View;
+@@ -52,4 +56,4 @@ public class ComunidadAdapter extends RecyclerView.Adapter<ComunidadAdapter.Fila
+             autor = view.findViewById(R.id.author);
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/app/src/main/java/cl/workco/app/view/LoginActivity.java b/app/src/main/java/cl/workco/app/view/LoginActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e2c8059170aeb2b8afe80eb25800a1aa41e1f5e
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/LoginActivity.java
+@@ -0,0 +1,5 @@
++package cl.workco.app.view;
++
++public class LoginActivity extends AutenticacionActivity {
++    @Override protected boolean esRegistro() { return false; }
++}
+diff --git a/app/src/main/java/cl/workco/app/view/MainActivity.java b/app/src/main/java/cl/workco/app/view/MainActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..00b721adf3dee67463131757bf011f4a7c611d6d
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/MainActivity.java
+@@ -0,0 +1,80 @@
++package cl.workco.app.view;
++
++import android.content.Intent;
++import android.os.Bundle;
++import android.view.View;
++import android.widget.TextView;
++import androidx.recyclerview.widget.LinearLayoutManager;
++import androidx.recyclerview.widget.RecyclerView;
++import cl.workco.app.R;
++import cl.workco.app.model.Proyecto;
++import cl.workco.app.viewmodel.ProyectosViewModel;
++import com.google.android.material.dialog.MaterialAlertDialogBuilder;
++
++public class MainActivity extends BaseActivity implements ProyectoAdapter.Acciones {
++    private ProyectoAdapter adapter;
++    private ProyectosViewModel viewModel;
++
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        prepararPantalla(R.layout.activity_main);
++        viewModel = modelo(ProyectosViewModel.class);
++        adapter = new ProyectoAdapter(this);
++        RecyclerView list = findViewById(R.id.list);
++        list.setLayoutManager(new LinearLayoutManager(this));
++        list.setAdapter(adapter);
++        findViewById(R.id.add).setOnClickListener(v -> abrir(ProyectoFormActivity.class));
++        findViewById(R.id.profile).setOnClickListener(v -> abrir(PerfilActivity.class));
++        findViewById(R.id.community).setOnClickListener(v -> abrir(ComunidadActivity.class));
++        findViewById(R.id.retry).setOnClickListener(v -> { if (exigirSesion()) viewModel.iniciar(); });
++        findViewById(R.id.logout).setOnClickListener(v -> {
++            viewModel.limpiar();
++            sesion.cerrarSesion();
++            navegar(LoginActivity.class);
++        });
++        viewModel.getProyectos().observe(this, proyectos -> { adapter.mostrar(proyectos); actualizarEstado(); });
++        viewModel.getCargando().observe(this, valor -> actualizarEstado());
++        viewModel.getEliminando().observe(this, valor -> actualizarEstado());
++        viewModel.getError().observe(this, valor -> actualizarEstado());
++        viewModel.getSincronizacion().observe(this, valor -> actualizarEstado());
++        observarMensajes(viewModel);
++    }
++
++    @Override protected void onStart() {
++        super.onStart();
++        if (!exigirSesion()) return;
++        ((TextView) findViewById(R.id.account)).setText(sesion.getUsuario().getCorreo());
++        viewModel.iniciar();
++    }
++
++    private void actualizarEstado() {
++        boolean carga = Boolean.TRUE.equals(viewModel.getCargando().getValue());
++        boolean elimina = Boolean.TRUE.equals(viewModel.getEliminando().getValue());
++        boolean error = Boolean.TRUE.equals(viewModel.getError().getValue());
++        findViewById(R.id.progress).setVisibility(carga || elimina ? View.VISIBLE : View.GONE);
++        findViewById(R.id.retry).setVisibility(error ? View.VISIBLE : View.GONE);
++        findViewById(R.id.empty).setVisibility(!carga && !error && adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
++        ((TextView) findViewById(R.id.syncState)).setText(elimina
++                ? "Eliminando. Si se corta internet, espera a reconectar." : viewModel.getSincronizacion().getValue());
++    }
++
++    private void abrir(Class<?> pantalla) {
++        if (exigirSesion()) startActivity(new Intent(this, pantalla));
++    }
++
++    @Override public void editar(Proyecto p) {
++        if (exigirSesion()) startActivity(new Intent(this, ProyectoFormActivity.class).putExtra("proyectoId", p.getId()));
++    }
++
++    @Override public void eliminar(Proyecto p) {
++        if (Boolean.TRUE.equals(viewModel.getEliminando().getValue())) return;
++        new MaterialAlertDialogBuilder(this).setTitle("Eliminar proyecto")
++                .setMessage("¿Eliminar «" + p.getTitulo() + "»? Esta acción no se puede deshacer.")
++                .setNegativeButton(R.string.cancel, null)
++                .setPositiveButton(R.string.delete, (dialog, which) -> {
++                    if (exigirSesion()) viewModel.eliminar(p);
++                }).show();
++    }
++
++    @Override protected void onStop() { viewModel.detener(); super.onStop(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/view/PerfilActivity.java b/app/src/main/java/cl/workco/app/view/PerfilActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cd63e2463e5f1b90d21aca965299e7e8b364660
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/PerfilActivity.java
+@@ -0,0 +1,127 @@
++package cl.workco.app.view;
++
++import android.content.Intent;
++import android.os.Bundle;
++import android.text.Editable;
++import android.text.TextWatcher;
++import android.view.View;
++import android.view.inputmethod.EditorInfo;
++import android.widget.EditText;
++import android.widget.TextView;
++import androidx.recyclerview.widget.LinearLayoutManager;
++import androidx.recyclerview.widget.RecyclerView;
++import cl.workco.app.R;
++import cl.workco.app.model.Proyecto;
++import cl.workco.app.viewmodel.PerfilViewModel;
++import cl.workco.app.viewmodel.ProyectosViewModel;
++import com.google.android.material.chip.Chip;
++import com.google.android.material.chip.ChipGroup;
++import com.google.android.material.dialog.MaterialAlertDialogBuilder;
++import java.util.List;
++
++public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acciones {
++    private EditText descripcion, habilidad;
++    private ChipGroup chips;
++    private ProyectoAdapter adapter;
++    private PerfilViewModel perfil;
++    private ProyectosViewModel proyectos;
++    private boolean pintando;
++
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        prepararPantalla(R.layout.activity_perfil);
++        perfil = modelo(PerfilViewModel.class);
++        proyectos = modelo(ProyectosViewModel.class);
++        descripcion = findViewById(R.id.etDescripcion);
++        habilidad = findViewById(R.id.etHabilidad);
++        chips = findViewById(R.id.chipsHabilidades);
++        adapter = new ProyectoAdapter(this);
++        RecyclerView lista = findViewById(R.id.listaProyectos);
++        lista.setLayoutManager(new LinearLayoutManager(this));
++        lista.setAdapter(adapter);
++        descripcion.addTextChangedListener(new TextWatcher() {
++            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
++            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
++            @Override public void afterTextChanged(Editable s) { if (!pintando) perfil.cambiarDescripcion(s.toString()); }
++        });
++        descripcion.setOnFocusChangeListener((v, foco) -> { if (!foco) perfil.guardarDescripcion(); });
++        findViewById(R.id.btnAgregarHabilidad).setOnClickListener(v -> agregarHabilidad());
++        habilidad.setOnEditorActionListener((v, action, event) -> {
++            if (action == EditorInfo.IME_ACTION_DONE) { agregarHabilidad(); return true; }
++            return false;
++        });
++        findViewById(R.id.btnVolver).setOnClickListener(v -> finish());
++        perfil.getNombre().observe(this, valor -> ((TextView) findViewById(R.id.tvNombre)).setText(valor));
++        perfil.getEstadoGuardado().observe(this, valor -> ((TextView) findViewById(R.id.tvEstadoGuardado)).setText(valor));
++        perfil.getDescripcion().observe(this, valor -> {
++            if (valor.equals(descripcion.getText().toString())) return;
++            pintando = true;
++            descripcion.setText(valor);
++            pintando = false;
++        });
++        perfil.getHabilidades().observe(this, this::mostrarHabilidades);
++        perfil.getErrorHabilidad().observe(this, valor -> habilidad.setError(valor));
++        perfil.getHabilidadAgregada().observe(this, evento -> {
++            if (evento.consumir() != null) habilidad.setText("");
++        });
++        perfil.getCargado().observe(this, valor -> actualizarEdicion());
++        perfil.getCambiandoHabilidad().observe(this, valor -> actualizarEdicion());
++        proyectos.getProyectos().observe(this, datos -> {
++            adapter.mostrar(datos);
++            findViewById(R.id.tvSinProyectos).setVisibility(datos.isEmpty() ? View.VISIBLE : View.GONE);
++        });
++        proyectos.getError().observe(this, error -> {
++            if (error) {
++                findViewById(R.id.tvSinProyectos).setVisibility(View.GONE);
++                avisar(proyectos.getSincronizacion().getValue());
++            }
++        });
++        observarMensajes(perfil);
++        observarMensajes(proyectos);
++    }
++
++    private void agregarHabilidad() { if (exigirSesion()) perfil.agregarHabilidad(habilidad.getText().toString()); }
++
++    private void actualizarEdicion() {
++        boolean cargado = Boolean.TRUE.equals(perfil.getCargado().getValue());
++        boolean ocupado = Boolean.TRUE.equals(perfil.getCambiandoHabilidad().getValue());
++        descripcion.setEnabled(cargado);
++        habilidad.setEnabled(cargado && !ocupado);
++        findViewById(R.id.btnAgregarHabilidad).setEnabled(cargado && !ocupado);
++    }
++
++    private void mostrarHabilidades(List<String> habilidades) {
++        chips.removeAllViews();
++        for (String h : habilidades) {
++            Chip chip = new Chip(this);
++            chip.setText(h);
++            chip.setCloseIconVisible(true);
++            chip.setCloseIconContentDescription(getString(R.string.perfil_quitar_habilidad, h));
++            chip.setOnCloseIconClickListener(v -> { if (exigirSesion()) perfil.quitarHabilidad(h); });
++            chips.addView(chip);
++        }
++        findViewById(R.id.tvSinHabilidades).setVisibility(habilidades.isEmpty() ? View.VISIBLE : View.GONE);
++    }
++
++    @Override protected void onStart() {
++        super.onStart();
++        if (!exigirSesion()) return;
++        perfil.iniciar(); proyectos.iniciar();
++    }
++
++    @Override protected void onStop() { perfil.detener(); proyectos.detener(); super.onStop(); }
++
++    @Override public void editar(Proyecto p) {
++        if (exigirSesion()) startActivity(new Intent(this, ProyectoFormActivity.class).putExtra("proyectoId", p.getId()));
++    }
++
++    @Override public void eliminar(Proyecto p) {
++        if (Boolean.TRUE.equals(proyectos.getEliminando().getValue())) return;
++        new MaterialAlertDialogBuilder(this).setTitle(R.string.perfil_eliminar_titulo)
++                .setMessage(getString(R.string.perfil_eliminar_mensaje, p.getTitulo()))
++                .setNegativeButton(R.string.cancel, null)
++                .setPositiveButton(R.string.delete, (dialog, which) -> {
++                    if (exigirSesion()) proyectos.eliminar(p);
++                }).show();
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/ProyectoAdapter.java b/app/src/main/java/cl/workco/app/view/ProyectoAdapter.java
+similarity index 95%
+rename from app/src/main/java/cl/workco/app/ProyectoAdapter.java
+rename to app/src/main/java/cl/workco/app/view/ProyectoAdapter.java
+index 10f81956d76c3f8d87792a195037436d6c9a9fb0..8757ff14619b46f9f17739cddc6e0e413055a6e1 100644
+--- a/app/src/main/java/cl/workco/app/ProyectoAdapter.java
++++ b/app/src/main/java/cl/workco/app/view/ProyectoAdapter.java
+@@ -1,4 +1,8 @@
+-package cl.workco.app;
++package cl.workco.app.view;
++
++import cl.workco.app.R;
++import cl.workco.app.model.Proyecto;
++
+ 
+ import android.view.LayoutInflater;
+ import android.view.View;
+diff --git a/app/src/main/java/cl/workco/app/view/ProyectoFormActivity.java b/app/src/main/java/cl/workco/app/view/ProyectoFormActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..be808f3b1350be84f5a348c92fef27a930c19d61
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/ProyectoFormActivity.java
+@@ -0,0 +1,93 @@
++package cl.workco.app.view;
++
++import android.os.Bundle;
++import android.text.Editable;
++import android.text.TextWatcher;
++import android.view.View;
++import android.widget.AdapterView;
++import android.widget.EditText;
++import android.widget.Spinner;
++import android.widget.TextView;
++import cl.workco.app.R;
++import cl.workco.app.viewmodel.ProyectoFormViewModel;
++import java.util.Map;
++
++public class ProyectoFormActivity extends BaseActivity {
++    private EditText titulo, descripcion, categoria;
++    private Spinner estado;
++    private ProyectoFormViewModel viewModel;
++    private boolean pintando;
++
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        prepararPantalla(R.layout.activity_proyecto_form);
++        viewModel = modelo(ProyectoFormViewModel.class);
++        viewModel.inicializar(getIntent().getStringExtra("proyectoId"));
++        titulo = findViewById(R.id.title);
++        descripcion = findViewById(R.id.description);
++        categoria = findViewById(R.id.category);
++        estado = findViewById(R.id.status);
++        ((TextView) findViewById(R.id.heading)).setText(viewModel.esEdicion() ? R.string.edit_project : R.string.new_project);
++        mostrarDatos();
++        escucharCampo(titulo, "title");
++        escucharCampo(descripcion, "description");
++        escucharCampo(categoria, "category");
++        estado.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
++            @Override public void onItemSelected(AdapterView<?> parent, View view, int posicion, long id) {
++                if (!pintando) viewModel.cambiarCampo("status", parent.getItemAtPosition(posicion).toString());
++            }
++            @Override public void onNothingSelected(AdapterView<?> parent) { }
++        });
++        findViewById(R.id.save).setOnClickListener(v -> { if (exigirSesion()) viewModel.guardar(); });
++        findViewById(R.id.cancel).setOnClickListener(v -> finish());
++        viewModel.getCargado().observe(this, valor -> { if (valor) mostrarDatos(); actualizarEstado(); });
++        viewModel.getCargando().observe(this, valor -> actualizarEstado());
++        viewModel.getGuardando().observe(this, valor -> actualizarEstado());
++        viewModel.getMensaje().observe(this, valor -> ((TextView) findViewById(R.id.message)).setText(valor));
++        viewModel.getErrores().observe(this, this::mostrarErrores);
++        observarMensajes(viewModel);
++        viewModel.getFinalizar().observe(this, evento -> { if (evento.consumir() != null) finish(); });
++    }
++
++    private void escucharCampo(EditText campo, String clave) {
++        campo.addTextChangedListener(new TextWatcher() {
++            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
++            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
++            @Override public void afterTextChanged(Editable s) {
++                if (!pintando) viewModel.cambiarCampo(clave, s.toString());
++            }
++        });
++    }
++
++    private void mostrarDatos() {
++        pintando = true;
++        titulo.setText(viewModel.getCampo("title"));
++        descripcion.setText(viewModel.getCampo("description"));
++        categoria.setText(viewModel.getCampo("category"));
++        String[] estados = getResources().getStringArray(R.array.states);
++        for (int i = 0; i < estados.length; i++) if (estados[i].equals(viewModel.getCampo("status"))) estado.setSelection(i);
++        pintando = false;
++    }
++
++    private void mostrarErrores(Map<String, String> errores) {
++        titulo.setError(errores.get("title")); descripcion.setError(errores.get("description"));
++        categoria.setError(errores.get("category"));
++        if (errores.containsKey("title")) titulo.requestFocus();
++        else if (errores.containsKey("description")) descripcion.requestFocus();
++        else if (errores.containsKey("category")) categoria.requestFocus();
++        else if (errores.containsKey("status")) avisar(errores.get("status"));
++    }
++
++    private void actualizarEstado() {
++        boolean cargado = Boolean.TRUE.equals(viewModel.getCargado().getValue());
++        boolean guardando = Boolean.TRUE.equals(viewModel.getGuardando().getValue());
++        boolean ocupado = guardando || Boolean.TRUE.equals(viewModel.getCargando().getValue());
++        findViewById(R.id.progress).setVisibility(ocupado ? View.VISIBLE : View.GONE);
++        findViewById(R.id.save).setEnabled(!ocupado && cargado);
++        findViewById(R.id.cancel).setEnabled(!guardando);
++        titulo.setEnabled(!ocupado && cargado); descripcion.setEnabled(!ocupado && cargado);
++        categoria.setEnabled(!ocupado && cargado); estado.setEnabled(!ocupado && cargado);
++    }
++
++    @Override protected void onStart() { super.onStart(); if (exigirSesion()) viewModel.cargar(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/view/RegistroActivity.java b/app/src/main/java/cl/workco/app/view/RegistroActivity.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..711ee3abd51e8aa3fa913f67c3d4be2905dfb7b5
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/view/RegistroActivity.java
+@@ -0,0 +1,5 @@
++package cl.workco.app.view;
++
++public class RegistroActivity extends AutenticacionActivity {
++    @Override protected boolean esRegistro() { return true; }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/AutenticacionViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/AutenticacionViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..15e7ed663a1fbc21482b2c934e8b305fd078b909
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/AutenticacionViewModel.java
+@@ -0,0 +1,44 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.LiveData;
++import androidx.lifecycle.MutableLiveData;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.data.Receptor;
++import cl.workco.app.model.Usuario;
++import cl.workco.app.model.Validaciones;
++import java.util.Collections;
++import java.util.Map;
++
++public class AutenticacionViewModel extends BaseViewModel {
++    private final MutableLiveData<Boolean> ocupado = new MutableLiveData<>(false);
++    private final MutableLiveData<Boolean> autenticado = new MutableLiveData<>(false);
++    private final MutableLiveData<Map<String, String>> errores = new MutableLiveData<>(Collections.emptyMap());
++
++    public AutenticacionViewModel(AuthRepositorio auth, ConexionRepositorio conexion) { super(auth, conexion); }
++
++    public LiveData<Boolean> getOcupado() { return ocupado; }
++    public LiveData<Boolean> getAutenticado() { return autenticado; }
++    public LiveData<Map<String, String>> getErrores() { return errores; }
++
++    public void ingresar(String correo, String clave) { autenticar(correo, clave, null); }
++    public void registrar(String correo, String clave, String confirmacion) { autenticar(correo, clave, confirmacion); }
++
++    private void autenticar(String correo, String clave, String confirmacion) {
++        if (Boolean.TRUE.equals(ocupado.getValue())) return;
++        String email = correo.trim();
++        Map<String, String> validacion = Validaciones.credenciales(email, clave, confirmacion);
++        errores.setValue(validacion);
++        if (!validacion.isEmpty()) return;
++        if (!conexion.hayInternet()) { avisar("Sin conexión a internet."); return; }
++        ocupado.setValue(true);
++        Receptor<Usuario> receptor = resultado -> {
++            if (cerrado) return;
++            ocupado.setValue(false);
++            if (resultado.esExitoso()) autenticado.setValue(true);
++            else avisar(resultado.getError());
++        };
++        if (confirmacion == null) auth.ingresar(email, clave, receptor);
++        else auth.registrar(email, clave, receptor);
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/BaseViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/BaseViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ad7560bde8d0b2fd73ea2afa49a4840a212a148
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/BaseViewModel.java
+@@ -0,0 +1,34 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.LiveData;
++import androidx.lifecycle.MutableLiveData;
++import androidx.lifecycle.ViewModel;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.model.Usuario;
++
++public abstract class BaseViewModel extends ViewModel {
++    protected final AuthRepositorio auth;
++    protected final ConexionRepositorio conexion;
++    protected boolean cerrado;
++    private final MutableLiveData<Evento<String>> mensajes = new MutableLiveData<>();
++
++    protected BaseViewModel(AuthRepositorio auth, ConexionRepositorio conexion) {
++        this.auth = auth;
++        this.conexion = conexion;
++    }
++
++    public LiveData<Evento<String>> getMensajes() { return mensajes; }
++    public Usuario getUsuario() { return auth.usuarioActual(); }
++
++    protected boolean sesionValida(String uid) {
++        Usuario actual = getUsuario();
++        return !cerrado && actual != null && actual.getUid().equals(uid);
++    }
++
++    protected void avisar(String mensaje) {
++        if (!cerrado) mensajes.setValue(new Evento<>(mensaje));
++    }
++
++    @Override protected void onCleared() { cerrado = true; }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/ComunidadViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/ComunidadViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6545e01dbc646c7b0334f93a9e7645a26d408066
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/ComunidadViewModel.java
+@@ -0,0 +1,51 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.LiveData;
++import androidx.lifecycle.MutableLiveData;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ComunidadRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.model.Comunidad;
++import cl.workco.app.model.Proyecto;
++import cl.workco.app.model.Usuario;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Objects;
++
++public class ComunidadViewModel extends BaseViewModel {
++    private final ComunidadRepositorio repo;
++    private final MutableLiveData<Comunidad> comunidad = new MutableLiveData<>(new Comunidad(Collections.emptyList(), Collections.emptyMap()));
++    private final MutableLiveData<Boolean> cargando = new MutableLiveData<>(false);
++    private int generacion;
++
++    public ComunidadViewModel(AuthRepositorio auth, ConexionRepositorio conexion, ComunidadRepositorio repo) {
++        super(auth, conexion);
++        this.repo = repo;
++    }
++
++    public LiveData<Comunidad> getComunidad() { return comunidad; }
++    public LiveData<Boolean> getCargando() { return cargando; }
++
++    public void cargar() {
++        Usuario usuario = getUsuario();
++        if (usuario == null) return;
++        String cuenta = usuario.getUid();
++        int version = ++generacion;
++        cargando.setValue(true);
++        comunidad.setValue(new Comunidad(Collections.emptyList(), Collections.emptyMap()));
++        repo.cargar(resultado -> {
++            if (version != generacion || !sesionValida(cuenta)) return;
++            cargando.setValue(false);
++            if (!resultado.esExitoso()) { avisar(resultado.getError()); return; }
++            Comunidad datos = resultado.getDato();
++            List<Proyecto> otros = new ArrayList<>();
++            for (Proyecto p : datos.getProyectos()) if (!cuenta.equals(p.getUserId())) otros.add(p);
++            Collections.sort(otros, (a, b) -> Objects.toString(a.getTitulo(), "").compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
++            comunidad.setValue(new Comunidad(otros, datos.getAutores()));
++        });
++    }
++
++    public void detener() { generacion++; }
++    @Override protected void onCleared() { detener(); super.onCleared(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/Evento.java b/app/src/main/java/cl/workco/app/viewmodel/Evento.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..80a65dc3fa66e48b29cf9d2e461bb6c676e9ab86
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/Evento.java
+@@ -0,0 +1,14 @@
++package cl.workco.app.viewmodel;
++
++public final class Evento<T> {
++    private final T contenido;
++    private boolean consumido;
++
++    public Evento(T contenido) { this.contenido = contenido; }
++
++    public T consumir() {
++        if (consumido) return null;
++        consumido = true;
++        return contenido;
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/FactoriaViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/FactoriaViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1b6b1d82e9c37f4fd131df2149157d89f4ca0fe
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/FactoriaViewModel.java
+@@ -0,0 +1,42 @@
++package cl.workco.app.viewmodel;
++
++import android.app.Application;
++import android.os.Handler;
++import android.os.Looper;
++import androidx.annotation.NonNull;
++import androidx.lifecycle.SavedStateHandleSupport;
++import androidx.lifecycle.ViewModel;
++import androidx.lifecycle.ViewModelProvider;
++import androidx.lifecycle.viewmodel.CreationExtras;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ComunidadRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.data.PerfilRepositorio;
++import cl.workco.app.data.ProyectoRepositorio;
++
++public final class FactoriaViewModel implements ViewModelProvider.Factory {
++    private final Application aplicacion;
++
++    public FactoriaViewModel(Application aplicacion) { this.aplicacion = aplicacion; }
++
++    @NonNull @Override public <T extends ViewModel> T create(@NonNull Class<T> tipo, @NonNull CreationExtras extras) {
++        AuthRepositorio auth = new AuthRepositorio();
++        ConexionRepositorio conexion = new ConexionRepositorio(aplicacion);
++        ViewModel modelo;
++        if (tipo == SesionViewModel.class) modelo = new SesionViewModel(auth);
++        else if (tipo == AutenticacionViewModel.class) modelo = new AutenticacionViewModel(auth, conexion);
++        else if (tipo == ProyectosViewModel.class) modelo = new ProyectosViewModel(auth, conexion, new ProyectoRepositorio());
++        else if (tipo == ComunidadViewModel.class) modelo = new ComunidadViewModel(auth, conexion, new ComunidadRepositorio());
++        else if (tipo == ProyectoFormViewModel.class) modelo = new ProyectoFormViewModel(auth, conexion,
++                new ProyectoRepositorio(), SavedStateHandleSupport.createSavedStateHandle(extras));
++        else if (tipo == PerfilViewModel.class) {
++            Handler handler = new Handler(Looper.getMainLooper());
++            Temporizador temporizador = new Temporizador() {
++                @Override public void programar(Runnable tarea, long retardoMs) { handler.postDelayed(tarea, retardoMs); }
++                @Override public void cancelar(Runnable tarea) { handler.removeCallbacks(tarea); }
++            };
++            modelo = new PerfilViewModel(auth, conexion, new PerfilRepositorio(), temporizador);
++        } else throw new IllegalArgumentException("ViewModel desconocido: " + tipo.getName());
++        return tipo.cast(modelo);
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/PerfilViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/PerfilViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..d167786755b6bbb70c13e90a06251e5264f74226
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/PerfilViewModel.java
+@@ -0,0 +1,152 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.LiveData;
++import androidx.lifecycle.MutableLiveData;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.data.PerfilRepositorio;
++import cl.workco.app.data.Suscripcion;
++import cl.workco.app.model.Perfil;
++import cl.workco.app.model.Usuario;
++import cl.workco.app.model.Validaciones;
++import java.util.Collections;
++import java.util.List;
++
++public class PerfilViewModel extends BaseViewModel {
++    private final PerfilRepositorio repo;
++    private final Temporizador temporizador;
++    private final Runnable tareaGuardado = this::guardarDescripcion;
++    private final MutableLiveData<String> nombre = new MutableLiveData<>("Usuario");
++    private final MutableLiveData<String> descripcion = new MutableLiveData<>("");
++    private final MutableLiveData<List<String>> habilidades = new MutableLiveData<>(Collections.emptyList());
++    private final MutableLiveData<String> estadoGuardado = new MutableLiveData<>("");
++    private final MutableLiveData<String> errorHabilidad = new MutableLiveData<>();
++    private final MutableLiveData<Evento<Boolean>> habilidadAgregada = new MutableLiveData<>();
++    private final MutableLiveData<Boolean> cambiandoHabilidad = new MutableLiveData<>(false);
++    private final MutableLiveData<Boolean> cargado = new MutableLiveData<>(false);
++    private Suscripcion suscripcion;
++    private int generacion, versionGuardado;
++    private String uid, ultimaGuardada = "", ultimaEnviada = "";
++    private boolean modificada, guardando;
++
++    public PerfilViewModel(AuthRepositorio auth, ConexionRepositorio conexion, PerfilRepositorio repo, Temporizador temporizador) {
++        super(auth, conexion);
++        this.repo = repo;
++        this.temporizador = temporizador;
++    }
++
++    public LiveData<String> getNombre() { return nombre; }
++    public LiveData<String> getDescripcion() { return descripcion; }
++    public LiveData<List<String>> getHabilidades() { return habilidades; }
++    public LiveData<String> getEstadoGuardado() { return estadoGuardado; }
++    public LiveData<String> getErrorHabilidad() { return errorHabilidad; }
++    public LiveData<Evento<Boolean>> getHabilidadAgregada() { return habilidadAgregada; }
++    public LiveData<Boolean> getCambiandoHabilidad() { return cambiandoHabilidad; }
++    public LiveData<Boolean> getCargado() { return cargado; }
++
++    public void iniciar() {
++        detenerEscucha();
++        Usuario usuario = getUsuario();
++        if (usuario == null) return;
++        if (!usuario.getUid().equals(uid)) {
++            temporizador.cancelar(tareaGuardado);
++            descripcion.setValue(""); habilidades.setValue(Collections.emptyList());
++            ultimaGuardada = ""; ultimaEnviada = ""; modificada = false; guardando = false;
++            versionGuardado++; estadoGuardado.setValue(""); cambiandoHabilidad.setValue(false);
++            cargado.setValue(false);
++        }
++        uid = usuario.getUid();
++        nombre.setValue(usuario.nombreParaMostrar(null));
++        String cuenta = uid;
++        int version = generacion;
++        suscripcion = repo.escuchar(cuenta, resultado -> {
++            if (version != generacion || !sesionValida(cuenta)) return;
++            if (!resultado.esExitoso()) { estadoGuardado.setValue(resultado.getError()); return; }
++            Perfil perfil = resultado.getDato();
++            nombre.setValue(usuario.nombreParaMostrar(perfil.getNombre()));
++            if (!modificada && !guardando) {
++                ultimaGuardada = perfil.getDescripcion();
++                descripcion.setValue(ultimaGuardada);
++            }
++            habilidades.setValue(perfil.getHabilidades());
++            cargado.setValue(true);
++        });
++    }
++
++    public void cambiarDescripcion(String texto) {
++        if (texto.equals(descripcion.getValue())) return;
++        descripcion.setValue(texto);
++        modificada = true;
++        temporizador.cancelar(tareaGuardado);
++        temporizador.programar(tareaGuardado, 800);
++    }
++
++    public void guardarDescripcion() {
++        temporizador.cancelar(tareaGuardado);
++        if (!modificada || !Boolean.TRUE.equals(cargado.getValue()) || !sesionValida(uid)) return;
++        String texto = descripcion.getValue() == null ? "" : descripcion.getValue().trim();
++        if (texto.length() > Perfil.MAX_DESCRIPCION) { estadoGuardado.setValue("Máximo 300 caracteres"); return; }
++        if (guardando && texto.equals(ultimaEnviada)) return;
++        if (!guardando && texto.equals(ultimaGuardada)) { modificada = false; return; }
++        String cuenta = uid;
++        int version = ++versionGuardado;
++        ultimaEnviada = texto;
++        guardando = true;
++        estadoGuardado.setValue("Guardando…");
++        repo.guardarDescripcion(cuenta, texto, resultado -> {
++            if (version != versionGuardado || cerrado || !cuenta.equals(uid) || !sesionValida(cuenta)) return;
++            guardando = false;
++            if (resultado.esExitoso()) {
++                ultimaGuardada = texto;
++                String actual = descripcion.getValue() == null ? "" : descripcion.getValue().trim();
++                modificada = !texto.equals(actual);
++                estadoGuardado.setValue(modificada ? "Cambios pendientes…" : "Guardado");
++                if (modificada) guardarDescripcion();
++            } else {
++                modificada = true;
++                estadoGuardado.setValue(resultado.getError());
++            }
++        });
++    }
++
++    public void agregarHabilidad(String entrada) {
++        if (!sesionValida(uid) || !Boolean.TRUE.equals(cargado.getValue()) || Boolean.TRUE.equals(cambiandoHabilidad.getValue())) return;
++        String habilidad = entrada.trim();
++        String error = Validaciones.habilidad(habilidad, habilidades.getValue());
++        errorHabilidad.setValue(error);
++        if (error != null) return;
++        String cuenta = uid;
++        cambiandoHabilidad.setValue(true);
++        repo.agregarHabilidad(cuenta, habilidad, resultado -> {
++            if (cerrado || !cuenta.equals(uid)) return;
++            cambiandoHabilidad.setValue(false);
++            if (!sesionValida(cuenta)) return;
++            if (!resultado.esExitoso()) avisar(resultado.getError());
++            else habilidadAgregada.setValue(new Evento<>(true));
++        });
++    }
++
++    public void quitarHabilidad(String habilidad) {
++        if (!sesionValida(uid) || Boolean.TRUE.equals(cambiandoHabilidad.getValue())) return;
++        String cuenta = uid;
++        cambiandoHabilidad.setValue(true);
++        repo.quitarHabilidad(cuenta, habilidad, resultado -> {
++            if (cerrado || !cuenta.equals(uid)) return;
++            cambiandoHabilidad.setValue(false);
++            if (sesionValida(cuenta) && !resultado.esExitoso()) avisar(resultado.getError());
++        });
++    }
++
++    private void detenerEscucha() {
++        generacion++;
++        if (suscripcion != null) { suscripcion.cancelar(); suscripcion = null; }
++    }
++
++    public void detener() { guardarDescripcion(); detenerEscucha(); }
++
++    @Override protected void onCleared() {
++        temporizador.cancelar(tareaGuardado);
++        detenerEscucha();
++        super.onCleared();
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/ProyectoFormViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/ProyectoFormViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba29fbecc00a71cdf2e254b2171927b7606ed496
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/ProyectoFormViewModel.java
+@@ -0,0 +1,106 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.LiveData;
++import androidx.lifecycle.MutableLiveData;
++import androidx.lifecycle.SavedStateHandle;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.data.ProyectoRepositorio;
++import cl.workco.app.model.Proyecto;
++import cl.workco.app.model.Usuario;
++import cl.workco.app.model.Validaciones;
++import java.util.Collections;
++import java.util.Map;
++
++public class ProyectoFormViewModel extends BaseViewModel {
++    private final ProyectoRepositorio repo;
++    private final SavedStateHandle estado;
++    private final MutableLiveData<Boolean> cargado;
++    private final MutableLiveData<Boolean> cargando = new MutableLiveData<>(false);
++    private final MutableLiveData<Boolean> guardando = new MutableLiveData<>(false);
++    private final MutableLiveData<String> mensaje = new MutableLiveData<>("");
++    private final MutableLiveData<Map<String, String>> errores = new MutableLiveData<>(Collections.emptyMap());
++    private final MutableLiveData<Evento<Boolean>> finalizar = new MutableLiveData<>();
++
++    public ProyectoFormViewModel(AuthRepositorio auth, ConexionRepositorio conexion, ProyectoRepositorio repo, SavedStateHandle estado) {
++        super(auth, conexion);
++        this.repo = repo;
++        this.estado = estado;
++        cargado = new MutableLiveData<>(Boolean.TRUE.equals(estado.get("cargado")));
++    }
++
++    public LiveData<Boolean> getCargado() { return cargado; }
++    public LiveData<Boolean> getCargando() { return cargando; }
++    public LiveData<Boolean> getGuardando() { return guardando; }
++    public LiveData<String> getMensaje() { return mensaje; }
++    public LiveData<Map<String, String>> getErrores() { return errores; }
++    public LiveData<Evento<Boolean>> getFinalizar() { return finalizar; }
++    public boolean esEdicion() { return Boolean.TRUE.equals(estado.get("editar")); }
++    public String getCampo(String campo) {
++        String valor = estado.get(campo);
++        return valor == null ? (campo.equals("status") ? "Activo" : "") : valor;
++    }
++
++    public void inicializar(String recibido) {
++        if (estado.contains("id")) return;
++        estado.set("id", recibido == null ? repo.nuevoId() : recibido);
++        estado.set("editar", recibido != null);
++        estado.set("cargado", recibido == null);
++        cargado.setValue(recibido == null);
++    }
++
++    public void cambiarCampo(String campo, String valor) { estado.set(campo, valor); }
++
++    public void cargar() {
++        if (Boolean.TRUE.equals(cargado.getValue()) || Boolean.TRUE.equals(cargando.getValue())) return;
++        Usuario usuario = getUsuario();
++        if (usuario == null) return;
++        String cuenta = usuario.getUid();
++        cargando.setValue(true);
++        mensaje.setValue("Cargando proyecto desde el servidor…");
++        repo.obtener(estado.get("id"), resultado -> {
++            if (cerrado) return;
++            cargando.setValue(false);
++            if (!sesionValida(cuenta)) return;
++            if (!resultado.esExitoso()) {
++                avisar(resultado.getError()); finalizar.setValue(new Evento<>(true)); return;
++            }
++            Proyecto p = resultado.getDato();
++            if (p == null || !cuenta.equals(p.getUserId())) {
++                avisar("Proyecto inexistente o sin permiso."); finalizar.setValue(new Evento<>(true)); return;
++            }
++            cambiarCampo("title", p.getTitulo());
++            cambiarCampo("description", p.getDescripcion());
++            cambiarCampo("category", p.getCategoria());
++            cambiarCampo("status", p.getEstado());
++            estado.set("cargado", true);
++            mensaje.setValue("");
++            cargado.setValue(true);
++        });
++    }
++
++    public void guardar() {
++        if (Boolean.TRUE.equals(guardando.getValue()) || !Boolean.TRUE.equals(cargado.getValue())) return;
++        Usuario usuario = getUsuario();
++        if (usuario == null) { avisar("Inicia sesión nuevamente."); return; }
++        String t = getCampo("title").trim(), d = getCampo("description").trim(), c = getCampo("category").trim();
++        String e = getCampo("status");
++        Map<String, String> validacion = Validaciones.proyecto(t, d, c, e);
++        errores.setValue(validacion);
++        if (!validacion.isEmpty()) return;
++        if (!conexion.hayInternet()) { avisar("Sin conexión. Conecta a internet para guardar."); return; }
++        String cuenta = usuario.getUid();
++        Proyecto p = new Proyecto(estado.get("id"), cuenta, t, d, c, e);
++        guardando.setValue(true);
++        mensaje.setValue("Enviando. Si se corta internet, espera a reconectar. El éxito se confirma al recibir respuesta del servidor.");
++        repo.guardar(p, esEdicion(), resultado -> {
++            if (cerrado) return;
++            guardando.setValue(false);
++            if (!sesionValida(cuenta)) return;
++            if (resultado.esExitoso()) {
++                avisar("Proyecto guardado en el servidor.");
++                finalizar.setValue(new Evento<>(true));
++            } else mensaje.setValue(resultado.getError());
++        });
++    }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/ProyectosViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/ProyectosViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..fce4c36b4a5030140ba3581c4749b0d98020c1d9
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/ProyectosViewModel.java
+@@ -0,0 +1,101 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.LiveData;
++import androidx.lifecycle.MutableLiveData;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.data.ProyectoRepositorio;
++import cl.workco.app.data.Suscripcion;
++import cl.workco.app.model.ListaProyectos;
++import cl.workco.app.model.Proyecto;
++import cl.workco.app.model.Usuario;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Objects;
++
++public class ProyectosViewModel extends BaseViewModel {
++    private final ProyectoRepositorio repo;
++    private final MutableLiveData<List<Proyecto>> proyectos = new MutableLiveData<>(Collections.emptyList());
++    private final MutableLiveData<Boolean> cargando = new MutableLiveData<>(false);
++    private final MutableLiveData<Boolean> eliminando = new MutableLiveData<>(false);
++    private final MutableLiveData<Boolean> error = new MutableLiveData<>(false);
++    private final MutableLiveData<String> sincronizacion = new MutableLiveData<>("");
++    private Suscripcion suscripcion;
++    private int generacion;
++    private String uid;
++
++    public ProyectosViewModel(AuthRepositorio auth, ConexionRepositorio conexion, ProyectoRepositorio repo) {
++        super(auth, conexion);
++        this.repo = repo;
++    }
++
++    public LiveData<List<Proyecto>> getProyectos() { return proyectos; }
++    public LiveData<Boolean> getCargando() { return cargando; }
++    public LiveData<Boolean> getEliminando() { return eliminando; }
++    public LiveData<Boolean> getError() { return error; }
++    public LiveData<String> getSincronizacion() { return sincronizacion; }
++
++    public void iniciar() {
++        detener();
++        Usuario usuario = getUsuario();
++        if (usuario == null) { limpiar(); return; }
++        if (!usuario.getUid().equals(uid)) proyectos.setValue(Collections.emptyList());
++        uid = usuario.getUid();
++        final String cuenta = uid;
++        int version = generacion;
++        cargando.setValue(true);
++        error.setValue(false);
++        suscripcion = repo.escucharPropios(cuenta, resultado -> {
++            if (version != generacion || !sesionValida(cuenta)) return;
++            cargando.setValue(false);
++            if (!resultado.esExitoso()) {
++                proyectos.setValue(Collections.emptyList());
++                sincronizacion.setValue(resultado.getError());
++                error.setValue(true);
++                return;
++            }
++            error.setValue(false);
++            ListaProyectos datos = resultado.getDato();
++            List<Proyecto> ordenados = new ArrayList<>(datos.getProyectos());
++            Collections.sort(ordenados, (a, b) -> Objects.toString(a.getTitulo(), "").compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
++            proyectos.setValue(Collections.unmodifiableList(ordenados));
++            if (datos.tieneCambiosPendientes()) sincronizacion.setValue("Cambios pendientes de confirmación del servidor.");
++            else if (datos.esDesdeCache()) sincronizacion.setValue("Vista local. Conecta a internet para confirmar los datos.");
++            else sincronizacion.setValue("Sincronizado · " + ordenados.size() + " proyectos");
++        });
++    }
++
++    public void eliminar(Proyecto proyecto) {
++        if (Boolean.TRUE.equals(eliminando.getValue())) return;
++        Usuario usuario = getUsuario();
++        if (usuario == null || !usuario.getUid().equals(proyecto.getUserId())) {
++            avisar("Proyecto inexistente o sin permiso."); return;
++        }
++        if (!conexion.hayInternet()) { avisar("Sin conexión. Intenta cuando tengas internet."); return; }
++        String cuenta = usuario.getUid();
++        eliminando.setValue(true);
++        repo.eliminar(proyecto.getId(), cuenta, resultado -> {
++            if (cerrado) return;
++            eliminando.setValue(false);
++            if (!sesionValida(cuenta)) return;
++            avisar(resultado.esExitoso() ? "Proyecto eliminado en el servidor." : resultado.getError());
++        });
++    }
++
++    public void detener() {
++        generacion++;
++        if (suscripcion != null) { suscripcion.cancelar(); suscripcion = null; }
++    }
++
++    public void limpiar() {
++        detener();
++        uid = null;
++        proyectos.setValue(Collections.emptyList());
++        cargando.setValue(false);
++        error.setValue(false);
++        sincronizacion.setValue("");
++    }
++
++    @Override protected void onCleared() { detener(); super.onCleared(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/SesionViewModel.java b/app/src/main/java/cl/workco/app/viewmodel/SesionViewModel.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..d105c792e72665546597eac7b28b2dbf91df474e
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/SesionViewModel.java
+@@ -0,0 +1,13 @@
++package cl.workco.app.viewmodel;
++
++import androidx.lifecycle.ViewModel;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.model.Usuario;
++
++public class SesionViewModel extends ViewModel {
++    private final AuthRepositorio auth;
++
++    public SesionViewModel(AuthRepositorio auth) { this.auth = auth; }
++    public Usuario getUsuario() { return auth.usuarioActual(); }
++    public void cerrarSesion() { auth.cerrarSesion(); }
++}
+diff --git a/app/src/main/java/cl/workco/app/viewmodel/Temporizador.java b/app/src/main/java/cl/workco/app/viewmodel/Temporizador.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ea30fc0acb70b934d75dec96f1d396515a2a61f
+--- /dev/null
++++ b/app/src/main/java/cl/workco/app/viewmodel/Temporizador.java
+@@ -0,0 +1,6 @@
++package cl.workco.app.viewmodel;
++
++public interface Temporizador {
++    void programar(Runnable tarea, long retardoMs);
++    void cancelar(Runnable tarea);
++}
+diff --git a/app/src/test/java/cl/workco/app/viewmodel/ViewModelsTest.java b/app/src/test/java/cl/workco/app/viewmodel/ViewModelsTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e4d08150117ab54ad21ab09f39b285b9d970632
+--- /dev/null
++++ b/app/src/test/java/cl/workco/app/viewmodel/ViewModelsTest.java
+@@ -0,0 +1,212 @@
++package cl.workco.app.viewmodel;
++
++import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
++import androidx.lifecycle.SavedStateHandle;
++import cl.workco.app.data.AuthRepositorio;
++import cl.workco.app.data.ComunidadRepositorio;
++import cl.workco.app.data.ConexionRepositorio;
++import cl.workco.app.data.PerfilRepositorio;
++import cl.workco.app.data.ProyectoRepositorio;
++import cl.workco.app.data.Receptor;
++import cl.workco.app.data.Resultado;
++import cl.workco.app.data.Suscripcion;
++import cl.workco.app.model.Comunidad;
++import cl.workco.app.model.ListaProyectos;
++import cl.workco.app.model.Perfil;
++import cl.workco.app.model.Proyecto;
++import cl.workco.app.model.Usuario;
++import cl.workco.app.model.Validaciones;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.Collections;
++import java.util.List;
++import org.junit.Rule;
++import org.junit.Test;
++import static org.junit.Assert.*;
++
++public class ViewModelsTest {
++    @Rule public final InstantTaskExecutorRule regla = new InstantTaskExecutorRule();
++
++    private final AuthFalso auth = new AuthFalso();
++    private final ConexionFalsa conexion = new ConexionFalsa();
++    private final ProyectosFalsos proyectos = new ProyectosFalsos();
++
++    @Test public void credencialesInvalidasNoLleganAFirebase() {
++        AutenticacionViewModel vm = new AutenticacionViewModel(auth, conexion);
++        vm.registrar("correo", "123", "456");
++        assertEquals(0, auth.intentos);
++        assertEquals(3, vm.getErrores().getValue().size());
++    }
++
++    @Test public void ingresoPendienteBloqueaSegundoIntentoYSeRecuperaDelError() {
++        AutenticacionViewModel vm = new AutenticacionViewModel(auth, conexion);
++        vm.ingresar("  usuario@test.cl  ", "123456");
++        vm.ingresar("usuario@test.cl", "123456");
++        assertEquals(1, auth.intentos);
++        assertEquals("usuario@test.cl", auth.correo);
++        assertTrue(vm.getOcupado().getValue());
++        auth.respuesta.recibir(Resultado.fallo("Credenciales incorrectas"));
++        assertFalse(vm.getOcupado().getValue());
++        assertEquals("Credenciales incorrectas", vm.getMensajes().getValue().consumir());
++        assertNull(vm.getMensajes().getValue().consumir());
++    }
++
++    @Test public void validacionDeProyectoRespetaLimitesYEstados() {
++        assertTrue(Validaciones.proyecto("T".repeat(80), "D".repeat(500), "C".repeat(40), "Activo").isEmpty());
++        assertEquals(4, Validaciones.proyecto("T".repeat(81), " ", "C".repeat(41), "Otro").size());
++    }
++
++    @Test public void listaOrdenaTitulosNulosYDescartaEscuchasCanceladas() {
++        ProyectosViewModel vm = new ProyectosViewModel(auth, conexion, proyectos);
++        vm.iniciar();
++        Receptor<ListaProyectos> vieja = proyectos.escucha;
++        vm.detener();
++        assertEquals(1, proyectos.cancelaciones);
++        vieja.recibir(Resultado.exito(lista(proyecto("viejo", "Viejo"))));
++        assertTrue(vm.getProyectos().getValue().isEmpty());
++        vm.iniciar();
++        proyectos.escucha.recibir(Resultado.exito(lista(proyecto("z", "Zeta"), proyecto("n", null), proyecto("a", "Alfa"))));
++        assertEquals("n", vm.getProyectos().getValue().get(0).getId());
++        assertEquals("a", vm.getProyectos().getValue().get(1).getId());
++    }
++
++    @Test public void respuestaDeOtraSesionNoSeMuestra() {
++        ProyectosViewModel vm = new ProyectosViewModel(auth, conexion, proyectos);
++        vm.iniciar();
++        auth.usuario = new Usuario("otra", "otra@test.cl", null);
++        proyectos.escucha.recibir(Resultado.exito(lista(proyecto("id", "Ajeno"))));
++        assertTrue(vm.getProyectos().getValue().isEmpty());
++    }
++
++    @Test public void noEliminaSinConexionNiProyectosAjenos() {
++        ProyectosViewModel vm = new ProyectosViewModel(auth, conexion, proyectos);
++        conexion.internet = false;
++        vm.eliminar(proyecto("id", "Propio"));
++        conexion.internet = true;
++        vm.eliminar(new Proyecto("id2", "otra", "Ajeno", "D", "C", "Activo"));
++        assertEquals(0, proyectos.eliminaciones);
++    }
++
++    @Test public void formularioConservaIdYBorradorAlRestaurarYNoDuplicaGuardado() {
++        SavedStateHandle estado = new SavedStateHandle();
++        ProyectoFormViewModel vm = new ProyectoFormViewModel(auth, conexion, proyectos, estado);
++        vm.inicializar(null);
++        vm.cambiarCampo("title", "Proyecto"); vm.cambiarCampo("description", "Descripción"); vm.cambiarCampo("category", "Java");
++        vm.guardar(); vm.guardar();
++        assertEquals(1, proyectos.guardados);
++        assertTrue(vm.getGuardando().getValue());
++        ProyectoFormViewModel restaurado = new ProyectoFormViewModel(auth, conexion, proyectos, estado);
++        restaurado.inicializar(null);
++        assertEquals(1, proyectos.idsGenerados);
++        assertEquals("Proyecto", restaurado.getCampo("title"));
++        proyectos.guardado.recibir(Resultado.exito(null));
++        assertFalse(vm.getGuardando().getValue());
++        assertNotNull(vm.getFinalizar().getValue().consumir());
++    }
++
++    @Test public void edicionRechazaDocumentoDeOtraCuenta() {
++        ProyectoFormViewModel vm = new ProyectoFormViewModel(auth, conexion, proyectos, new SavedStateHandle());
++        vm.inicializar("ajeno"); vm.cargar();
++        proyectos.obtenido.recibir(Resultado.exito(new Proyecto("ajeno", "otra", "A", "D", "C", "Activo")));
++        assertFalse(vm.getCargado().getValue());
++        assertNotNull(vm.getFinalizar().getValue().consumir());
++    }
++
++    @Test public void comunidadExcluyePropiosYDescartaRespuestaAnterior() {
++        ComunidadFalsa repo = new ComunidadFalsa();
++        ComunidadViewModel vm = new ComunidadViewModel(auth, conexion, repo);
++        vm.cargar();
++        Receptor<Comunidad> vieja = repo.respuesta;
++        vm.detener(); vm.cargar();
++        vieja.recibir(Resultado.fallo("viejo"));
++        assertTrue(vm.getCargando().getValue());
++        repo.respuesta.recibir(Resultado.exito(new Comunidad(Arrays.asList(proyecto("1", "Mío"),
++                new Proyecto("2", "otra", "Otro", "D", "C", "Activo")), Collections.emptyMap())));
++        assertEquals(1, vm.getComunidad().getValue().getProyectos().size());
++        assertEquals("2", vm.getComunidad().getValue().getProyectos().get(0).getId());
++    }
++
++    @Test public void perfilNoSobrescribeBorradorConSnapshotYGuardaUltimoCambioAlSalir() {
++        PerfilFalso repo = new PerfilFalso();
++        RelojFalso reloj = new RelojFalso();
++        PerfilViewModel vm = new PerfilViewModel(auth, conexion, repo, reloj);
++        vm.iniciar(); repo.emitir("Original");
++        vm.cambiarDescripcion("Primera"); reloj.ejecutar();
++        vm.cambiarDescripcion("Última");
++        repo.emitir("Primera");
++        assertEquals("Última", vm.getDescripcion().getValue());
++        vm.detener();
++        assertEquals(Arrays.asList("Primera", "Última"), repo.textos);
++        repo.respuestas.get(0).recibir(Resultado.exito(null));
++        assertEquals("Guardando…", vm.getEstadoGuardado().getValue());
++        repo.respuestas.get(1).recibir(Resultado.exito(null));
++        assertEquals("Guardado", vm.getEstadoGuardado().getValue());
++    }
++
++    @Test public void perfilPermiteReintentarUnGuardadoFallido() {
++        PerfilFalso repo = new PerfilFalso();
++        PerfilViewModel vm = new PerfilViewModel(auth, conexion, repo, new RelojFalso());
++        vm.iniciar(); repo.emitir("Original");
++        vm.cambiarDescripcion("Nueva"); vm.guardarDescripcion();
++        repo.respuestas.get(0).recibir(Resultado.fallo("Sin permiso"));
++        vm.guardarDescripcion();
++        assertEquals(2, repo.textos.size());
++    }
++
++    @Test public void habilidadDuplicadaNoEscribeYErrorNoBorraEntrada() {
++        PerfilFalso repo = new PerfilFalso();
++        PerfilViewModel vm = new PerfilViewModel(auth, conexion, repo, new RelojFalso());
++        vm.iniciar();
++        repo.escucha.recibir(Resultado.exito(new Perfil("Nombre", "", Arrays.asList("Java"))));
++        vm.agregarHabilidad(" java ");
++        assertEquals("Ya la agregaste", vm.getErrorHabilidad().getValue());
++        assertEquals(0, repo.agregadas);
++        vm.agregarHabilidad("SQL");
++        repo.habilidad.recibir(Resultado.fallo("Sin permiso"));
++        assertNull(vm.getHabilidadAgregada().getValue());
++    }
++
++    private static Proyecto proyecto(String id, String titulo) { return new Proyecto(id, "yo", titulo, "D", "C", "Activo"); }
++    private static ListaProyectos lista(Proyecto... datos) { return new ListaProyectos(Arrays.asList(datos), false, false); }
++
++    private static class AuthFalso extends AuthRepositorio {
++        Usuario usuario = new Usuario("yo", "yo@test.cl", null);
++        int intentos; String correo; Receptor<Usuario> respuesta;
++        @Override public Usuario usuarioActual() { return usuario; }
++        @Override public void ingresar(String correo, String clave, Receptor<Usuario> receptor) { intentos++; this.correo = correo; respuesta = receptor; }
++        @Override public void registrar(String correo, String clave, Receptor<Usuario> receptor) { ingresar(correo, clave, receptor); }
++    }
++    private static class ConexionFalsa extends ConexionRepositorio {
++        boolean internet = true;
++        ConexionFalsa() { super(); }
++        @Override public boolean hayInternet() { return internet; }
++    }
++    private static class ProyectosFalsos extends ProyectoRepositorio {
++        int idsGenerados, guardados, eliminaciones, cancelaciones;
++        Receptor<ListaProyectos> escucha; Receptor<Proyecto> obtenido; Receptor<Void> guardado;
++        @Override public String nuevoId() { return "id-" + ++idsGenerados; }
++        @Override public Suscripcion escucharPropios(String uid, Receptor<ListaProyectos> receptor) { escucha = receptor; return () -> cancelaciones++; }
++        @Override public void guardar(Proyecto p, boolean editar, Receptor<Void> receptor) { guardados++; guardado = receptor; }
++        @Override public void eliminar(String id, String uid, Receptor<Void> receptor) { eliminaciones++; }
++        @Override public void obtener(String id, Receptor<Proyecto> receptor) { obtenido = receptor; }
++    }
++    private static class ComunidadFalsa extends ComunidadRepositorio {
++        Receptor<Comunidad> respuesta;
++        @Override public void cargar(Receptor<Comunidad> receptor) { respuesta = receptor; }
++    }
++    private static class PerfilFalso extends PerfilRepositorio {
++        Receptor<Perfil> escucha; Receptor<Void> habilidad; int agregadas;
++        final List<String> textos = new ArrayList<>();
++        final List<Receptor<Void>> respuestas = new ArrayList<>();
++        @Override public Suscripcion escuchar(String uid, Receptor<Perfil> receptor) { escucha = receptor; return () -> { }; }
++        void emitir(String texto) { escucha.recibir(Resultado.exito(new Perfil("Nombre", texto, Collections.emptyList()))); }
++        @Override public void guardarDescripcion(String uid, String texto, Receptor<Void> receptor) { textos.add(texto); respuestas.add(receptor); }
++        @Override public void agregarHabilidad(String uid, String h, Receptor<Void> receptor) { agregadas++; habilidad = receptor; }
++    }
++    private static class RelojFalso implements Temporizador {
++        Runnable pendiente;
++        @Override public void programar(Runnable tarea, long retardoMs) { pendiente = tarea; }
++        @Override public void cancelar(Runnable tarea) { if (pendiente == tarea) pendiente = null; }
++        void ejecutar() { Runnable tarea = pendiente; pendiente = null; if (tarea != null) tarea.run(); }
++    }
++}
+diff --git a/docs/MVVM.md b/docs/MVVM.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..769ebdfd1dd65188911681eb894438431d25a0cd
+--- /dev/null
++++ b/docs/MVVM.md
+@@ -0,0 +1,82 @@
++# Organización MVVM de Work.Co
++
++La separación se aplica a todo el flujo de la aplicación. Las Activities muestran el estado y envían las acciones del usuario; los ViewModel validan y coordinan; los repositorios consultan o modifican Firebase y convierten sus respuestas a objetos del proyecto.
++
++## Ubicación de las clases
++
++La raíz de los paquetes es `app/src/main/java/cl/workco/app/`.
++
++| Carpeta | Clases principales |
++|---|---|
++| `model` | `Proyecto`, `Perfil`, `Usuario`, `ListaProyectos`, `Comunidad`, `Validaciones`. |
++| `view` | `BaseActivity`, `AutenticacionActivity`, las seis Activities de la aplicación y los dos adaptadores. |
++| `viewmodel` | `SesionViewModel`, `AutenticacionViewModel`, `ProyectosViewModel`, `ProyectoFormViewModel`, `PerfilViewModel`, `ComunidadViewModel`. |
++| `data` | `AuthRepositorio`, `ProyectoRepositorio`, `PerfilRepositorio`, `ComunidadRepositorio`, `ConexionRepositorio`, `ErroresFirebase`. |
++
++`Resultado<T>`, `Receptor<T>` y `Suscripcion` son contratos de comunicación que evitan exponer las clases de Firebase fuera del acceso a datos. `FactoriaViewModel` crea los ViewModel e inyecta sus dependencias. `Evento<T>` entrega una sola vez los avisos y las acciones de cierre para que no se repitan al recrear una pantalla.
++
++## Pantallas y responsabilidades
++
++| Vista | ViewModel | Operaciones |
++|---|---|---|
++| `LoginActivity` y `RegistroActivity` | `AutenticacionViewModel` | Validar credenciales, evitar envíos simultáneos y autenticar. Ambas reutilizan la presentación de `AutenticacionActivity`. |
++| `BaseActivity` | `SesionViewModel` | Consultar la sesión para navegar y cerrar sesión sin exponer Firebase a las vistas. |
++| `MainActivity` | `ProyectosViewModel` | Escuchar proyectos propios, ordenar, mostrar estado de sincronización y eliminar. |
++| `ProyectoFormActivity` | `ProyectoFormViewModel` | Cargar el proyecto, comprobar propietario, validar, conservar borrador e ID y guardar. |
++| `PerfilActivity` | `PerfilViewModel` y `ProyectosViewModel` | Nombre, descripción, habilidades y listado de proyectos propios. Comparte la lógica de listado y eliminación con Inicio. |
++| `ComunidadActivity` | `ComunidadViewModel` | Cargar proyectos y autores, excluir los propios y ordenar la lista. |
++
++Ejemplo: al pulsar Guardar, la Activity envía la acción al ViewModel. Este valida el borrador y la conexión, pide el guardado al repositorio y publica los estados de espera, error o éxito. La Activity observa esos estados para actualizar los controles o cerrarse.
++
++## Ciclo de vida y operaciones pendientes
++
++- Los ViewModel se obtienen con `ViewModelProvider`, por lo que conservan el estado durante cambios de configuración como la rotación.
++- Las vistas observan con su `LifecycleOwner`; las tareas de Firebase no almacenan referencias a Activities.
++- Los listados y el perfil comienzan a escuchar en `onStart` y cancelan la suscripción en `onStop` y `onCleared`.
++- Un contador de generación y el UID descartan respuestas de escuchas canceladas, cargas anteriores o sesiones que ya cambiaron.
++- El formulario guarda el ID y los campos del borrador en `SavedStateHandle`. Al restaurarlo reutiliza el mismo ID. El bloqueo de envíos se conserva durante la rotación mientras vive el ViewModel.
++- Las escrituras ya enviadas no se cancelan al salir de la pantalla. Después de terminar el proceso, no se garantiza restaurar una operación en curso ni su aviso de éxito; hay que comprobar el resultado del servidor.
++- La descripción del perfil se guarda tras 800 ms sin escribir, al perder el foco y al salir. Los snapshots no sobrescriben el borrador modificado. Si hay otra escritura pendiente, salir envía también el último texto; solo la respuesta de la última solicitud actualiza el estado de guardado.
++- Las habilidades mantienen el texto de entrada ante un error y se limpian al confirmar el guardado. El ViewModel valida duplicados y límites.
++- Las credenciales no se guardan en el ViewModel ni en `SavedStateHandle`.
++
++La interfaz sigue usando los mismos XML. `applicationId`, colección de proyectos y nombres de campos se conservan; el manifiesto apunta ahora a las Activities del paquete `view`.
++
++## Reglas de Firestore
++
++El `firestore.rules` existente permite leer y modificar únicamente proyectos del usuario autenticado. No incluye una regla para `usuarios/{uid}`. Por eso, con ese archivo publicado:
++
++- Perfil no puede leer ni guardar su descripción o habilidades.
++- Comunidad no puede consultar todos los proyectos ni leer los nombres de otros usuarios.
++
++Esta reorganización conserva esas reglas. Antes de probar estas funciones se debe definir la política de lectura de los proyectos compartidos y de los perfiles, y publicar las reglas correspondientes. La limitación no se soluciona cambiando el paquete Java ni filtrando los resultados en pantalla.
++
++## Verificación
++
++Comprobaciones realizadas durante la reorganización:
++
++- Análisis sintáctico de los 36 archivos Java, incluidos los tests, con el parser del JDK.
++- Lectura de los 14 XML y comprobación de recursos `R`, imports locales, paquetes y clases declaradas en el manifiesto.
++- Comprobación de que `view` y `viewmodel` no importan el SDK Firebase.
++- Ejecución de los 12 métodos de prueba de `ViewModelsTest` mediante un ejecutor JVM local con sustitutos mínimos de Lifecycle, SavedStateHandle y los contratos de repositorio. Aprobaron todos. Esto comprueba la lógica de los ViewModel; no valida la implementación real de Lifecycle ni la integración Android/Firebase.
++- Revisión del diff y conservación de los layouts, reglas, applicationId y exclusión de `google-services.json`.
++
++Se intentó iniciar el wrapper de Gradle. El entorno no puede resolver `services.gradle.org` y no tiene Android SDK. Por tanto, no se ejecutaron `testDebugUnitTest`, `assembleDebug`, un emulador ni pruebas contra el proyecto Firebase real, y no se generó un APK.
++
++Pruebas pendientes en Android Studio, con SDK y configuración Firebase:
++
++1. Ejecutar `testDebugUnitTest` y `assembleDebug`.
++2. Registrarse, iniciar sesión, cerrar sesión y volver a entrar.
++3. Crear, editar y eliminar un proyecto. Girar la pantalla durante el guardado y comprobar que no se duplica.
++4. Editar un borrador, girar la pantalla y comprobar título, descripción, categoría y estado seleccionado.
++5. Cortar y recuperar internet para verificar caché, reintento y confirmación de escrituras.
++6. Con reglas compatibles, probar descripción, cambios rápidos seguidos de salir, habilidades y comunidad con dos cuentas.
++
++## Documentación de referencia
++
++- [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel)
++- [LiveData](https://developer.android.com/topic/libraries/architecture/livedata)
++- [SavedStateHandle](https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate)
++- [Versiones de Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle)
++- [Firebase Authentication](https://firebase.google.com/docs/auth/android/password-auth)
++- [Escuchas de Cloud Firestore](https://firebase.google.com/docs/firestore/query-data/listen)

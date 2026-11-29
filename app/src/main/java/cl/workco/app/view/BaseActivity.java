@@ -1,4 +1,7 @@
-package cl.workco.app;
+package cl.workco.app.view;
+
+import cl.workco.app.R;
+
 
 import android.content.Intent;
 import android.view.View;
@@ -8,10 +11,31 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import com.google.firebase.auth.FirebaseAuth;
+import android.os.Bundle;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+import cl.workco.app.viewmodel.BaseViewModel;
+import cl.workco.app.viewmodel.FactoriaViewModel;
+import cl.workco.app.viewmodel.SesionViewModel;
 
 public abstract class BaseActivity extends AppCompatActivity {
-    protected final FirebaseAuth auth = FirebaseAuth.getInstance();
+    protected SesionViewModel sesion;
+    private ViewModelProvider proveedor;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        proveedor = new ViewModelProvider(this, new FactoriaViewModel(getApplication()));
+        sesion = modelo(SesionViewModel.class);
+    }
+
+    protected <T extends ViewModel> T modelo(Class<T> tipo) { return proveedor.get(tipo); }
+
+    protected void observarMensajes(BaseViewModel modelo) {
+        modelo.getMensajes().observe(this, evento -> {
+            String mensaje = evento.consumir();
+            if (mensaje != null) avisar(mensaje);
+        });
+    }
 
     protected void prepararPantalla(int layout) {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -30,7 +54,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     protected boolean exigirSesion() {
-        if (auth.getCurrentUser() != null) return true;
+        if (sesion.getUsuario() != null) return true;
         navegar(LoginActivity.class);
         return false;
     }

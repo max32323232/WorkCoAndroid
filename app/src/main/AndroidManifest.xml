@@ -13,7 +13,7 @@
 
         <!-- Pantalla de inicio: Login (punto de entrada de la app) -->
         <activity
-            android:name=".LoginActivity"
+            android:name=".view.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -24,28 +24,28 @@
 
         <!-- Registro de usuarios -->
         <activity
-            android:name=".RegistroActivity"
+            android:name=".view.RegistroActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Pantalla principal (lista de proyectos) -->
         <activity
-            android:name=".MainActivity"
+            android:name=".view.MainActivity"
             android:exported="false" />
 
         <!-- Pantalla perfil de usuario (Push) -->
         <activity
-            android:name=".PerfilActivity"
+            android:name=".view.PerfilActivity"
             android:exported="false" />
 
         <!-- Formulario para crear y editar proyectos -->
         <activity
-            android:name=".ProyectoFormActivity"
+            android:name=".view.ProyectoFormActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ComunidadActivity"
+            android:name=".view.ComunidadActivity"
             android:exported="false" />
 
     </application>
