@@ -29,19 +29,23 @@ public class ComunidadViewModel extends BaseViewModel {
 
     public void cargar() {
         Usuario usuario = getUsuario();
-        if (usuario == null) return;
-        String cuenta = usuario.getUid();
+        String cuenta = usuario != null ? usuario.getUid() : null;
         int version = ++generacion;
         cargando.setValue(true);
         comunidad.setValue(new Comunidad(Collections.emptyList(), Collections.emptyMap()));
         repo.cargar(resultado -> {
-            if (version != generacion || !sesionValida(cuenta)) return;
+            if (version != generacion) return;
+            if (cuenta != null && !sesionValida(cuenta)) return;
             cargando.setValue(false);
             if (!resultado.esExitoso()) { avisar(resultado.getError()); return; }
             Comunidad datos = resultado.getDato();
             List<Proyecto> otros = new ArrayList<>();
-            for (Proyecto p : datos.getProyectos()) if (!cuenta.equals(p.getUserId())) otros.add(p);
-            Collections.sort(otros, (a, b) -> Objects.toString(a.getTitulo(), "").compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
+            for (Proyecto p : datos.getProyectos()) {
+                if (cuenta == null || !cuenta.equals(p.getUserId())) otros.add(p);
+            }
+            Collections.sort(otros, (a, b) ->
+                    Objects.toString(a.getTitulo(), "")
+                            .compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
             comunidad.setValue(new Comunidad(otros, datos.getAutores()));
         });
     }

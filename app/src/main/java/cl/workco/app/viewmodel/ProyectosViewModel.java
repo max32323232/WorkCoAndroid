@@ -58,10 +58,13 @@ public class ProyectosViewModel extends BaseViewModel {
             error.setValue(false);
             ListaProyectos datos = resultado.getDato();
             List<Proyecto> ordenados = new ArrayList<>(datos.getProyectos());
-            Collections.sort(ordenados, (a, b) -> Objects.toString(a.getTitulo(), "").compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
+            Collections.sort(ordenados, (a, b) -> Objects.toString(a.getTitulo(), "")
+                    .compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
             proyectos.setValue(Collections.unmodifiableList(ordenados));
-            if (datos.tieneCambiosPendientes()) sincronizacion.setValue("Cambios pendientes de confirmación del servidor.");
-            else if (datos.esDesdeCache()) sincronizacion.setValue("Vista local. Conecta a internet para confirmar los datos.");
+            if (datos.tieneCambiosPendientes())
+                sincronizacion.setValue("Cambios pendientes de confirmación del servidor.");
+            else if (datos.esDesdeCache())
+                sincronizacion.setValue("Vista local. Conecta a internet para confirmar los datos.");
             else sincronizacion.setValue("Sincronizado · " + ordenados.size() + " proyectos");
         });
     }
@@ -79,7 +82,18 @@ public class ProyectosViewModel extends BaseViewModel {
             if (cerrado) return;
             eliminando.setValue(false);
             if (!sesionValida(cuenta)) return;
-            avisar(resultado.esExitoso() ? "Proyecto eliminado en el servidor." : resultado.getError());
+            avisar(resultado.esExitoso()
+                    ? "Proyecto eliminado en el servidor." : resultado.getError());
+        });
+    }
+
+    // ✅ ESTE es el método del ViewModel, no "marcarFavorito"
+    public void alternarFavorito(Proyecto proyecto) {
+        Usuario u = getUsuario();
+        if (u == null || !u.getUid().equals(proyecto.getUserId())) return;
+        repo.marcarFavorito(proyecto.getId(), u.getUid(), !proyecto.isFavorito(), resultado -> {
+            if (cerrado) return;
+            if (!resultado.esExitoso()) avisar(resultado.getError());
         });
     }
 

@@ -6,6 +6,7 @@ import com.google.firebase.firestore.Exclude;
 
 public class Proyecto {
     private String id, userId, titulo, descripcion, categoria, estado;
+    private boolean favorito;
 
     public Proyecto() { }
 
@@ -31,4 +32,6 @@ public class Proyecto {
     public void setCategoria(String categoria) { this.categoria = categoria; }
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
+    public boolean isFavorito() { return favorito; }
+    public void setFavorito(boolean favorito) { this.favorito = favorito; }
 }

@@ -7,7 +7,7 @@
     <string name="perfil_hint_habilidad">Nueva habilidad</string>
     <string name="perfil_agregar">Agregar</string>
     <string name="perfil_sin_habilidades">Aún no agregas habilidades.</string>
-    <string name="perfil_sin_proyectos">Todavía no tienes proyectos.</string>
+    <string name="perfil_sin_proyectos">Aún no marcas proyectos como favoritos.</string>
     <string name="perfil_guardando">Guardando…</string>
     <string name="perfil_guardado">Guardado</string>
     <string name="perfil_habilidad_repetida">Ya la agregaste</string>
@@ -19,4 +19,6 @@
     <string name="perfil_ir">Mi perfil</string>
     <string name="perfil_volver">Volver</string>
     <string name="perfil_proyecto_eliminado">Proyecto eliminado.</string>
+
+    <string name="marcar_favorito">Marcar como favorito</string>
 </resources>

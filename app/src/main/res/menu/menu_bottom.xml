@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_comunidad"
+        android:icon="@drawable/ic_forum"
+        android:title="@string/nav_comunidad" />
+    <item
+        android:id="@+id/nav_proyectos"
+        android:icon="@drawable/ic_portfolio"
+        android:title="@string/nav_proyectos" />
+</menu>

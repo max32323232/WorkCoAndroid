@@ -73,6 +73,7 @@ public class ProyectoFormViewModel extends BaseViewModel {
             cambiarCampo("description", p.getDescripcion());
             cambiarCampo("category", p.getCategoria());
             cambiarCampo("status", p.getEstado());
+            estado.set("favorito", p.isFavorito());
             estado.set("cargado", true);
             mensaje.setValue("");
             cargado.setValue(true);
@@ -90,7 +91,11 @@ public class ProyectoFormViewModel extends BaseViewModel {
         if (!validacion.isEmpty()) return;
         if (!conexion.hayInternet()) { avisar("Sin conexión. Conecta a internet para guardar."); return; }
         String cuenta = usuario.getUid();
+
+        // UNA sola declaración, ya con el favorito aplicado
         Proyecto p = new Proyecto(estado.get("id"), cuenta, t, d, c, e);
+        p.setFavorito(getFavorito());
+
         guardando.setValue(true);
         mensaje.setValue("Enviando. Si se corta internet, espera a reconectar. El éxito se confirma al recibir respuesta del servidor.");
         repo.guardar(p, esEdicion(), resultado -> {
@@ -102,5 +107,14 @@ public class ProyectoFormViewModel extends BaseViewModel {
                 finalizar.setValue(new Evento<>(true));
             } else mensaje.setValue(resultado.getError());
         });
+    }
+
+    public boolean getFavorito() {
+        Boolean f = estado.get("favorito");
+        return f != null && f;
+    }
+
+    public void cambiarFavorito(boolean valor) {
+        estado.set("favorito", valor);
     }
 }

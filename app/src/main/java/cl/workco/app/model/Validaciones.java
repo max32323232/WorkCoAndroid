@@ -10,8 +10,13 @@ public final class Validaciones {
 
     private Validaciones() { }
 
-    public static Map<String, String> credenciales(String correo, String clave, String confirmacion) {
+    public static Map<String, String> credenciales(String nombre, String correo, String clave, String confirmacion) {
         Map<String, String> errores = new LinkedHashMap<>();
+        if (nombre != null) {
+            String limpio = nombre.trim();
+            if (limpio.isEmpty()) errores.put("nombre", "Ingresa tu nombre");
+            else if (limpio.length() > 80) errores.put("nombre", "Máximo 80 caracteres");
+        }
         if (!CORREO.matcher(correo).matches()) errores.put("email", "Ingresa un correo válido");
         if (clave.trim().isEmpty() || clave.length() < 6) errores.put("password", "Usa al menos 6 caracteres");
         if (confirmacion != null && !clave.equals(confirmacion)) errores.put("confirm", "Las contraseñas no coinciden");
