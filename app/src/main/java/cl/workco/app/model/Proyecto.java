@@ -1,4 +1,6 @@
-package cl.workco.app;
+package cl.workco.app.model;
+
+
 
 import com.google.firebase.firestore.Exclude;
 

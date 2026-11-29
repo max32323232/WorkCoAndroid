@@ -1,4 +1,8 @@
-package cl.workco.app;
+package cl.workco.app.view;
+
+import cl.workco.app.R;
+import cl.workco.app.model.Proyecto;
+
 
 import android.view.LayoutInflater;
 import android.view.View;

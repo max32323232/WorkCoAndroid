@@ -1,8 +1,7 @@
-package cl.workco.app;
+package cl.workco.app.data;
 
-import android.content.Context;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
+
+
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuthException;
@@ -10,13 +9,6 @@ import com.google.firebase.firestore.FirebaseFirestoreException;
 
 public final class ErroresFirebase {
     private ErroresFirebase() { }
-
-    public static boolean hayInternet(Context context) {
-        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (cm == null) return false;
-        NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
-        return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-    }
 
     public static String mensaje(Exception e) {
         if (e instanceof FirebaseTooManyRequestsException) return "Demasiados intentos. Espera unos minutos.";
