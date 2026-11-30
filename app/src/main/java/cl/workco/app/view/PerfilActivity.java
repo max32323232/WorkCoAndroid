@@ -19,6 +19,9 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
 import java.util.ArrayList;
+import android.text.InputFilter;
+import android.text.InputType;
+import androidx.appcompat.app.AlertDialog;
 
 public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acciones {
     private EditText descripcion, habilidad;
@@ -30,67 +33,168 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+
         prepararPantalla(R.layout.activity_perfil);
+
         perfil = modelo(PerfilViewModel.class);
+
+        findViewById(R.id.btnEditarNombre)
+                .setOnClickListener(v -> mostrarEditorNombre());
+
         proyectos = modelo(ProyectosViewModel.class);
+
         descripcion = findViewById(R.id.etDescripcion);
+
         habilidad = findViewById(R.id.etHabilidad);
+
         chips = findViewById(R.id.chipsHabilidades);
+
         adapter = new ProyectoAdapter(this);
+
         RecyclerView lista = findViewById(R.id.listaProyectos);
+
         lista.setLayoutManager(new LinearLayoutManager(this));
+
         lista.setAdapter(adapter);
+
         descripcion.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
             @Override public void afterTextChanged(Editable s) { if (!pintando) perfil.cambiarDescripcion(s.toString()); }
         });
+
         descripcion.setOnFocusChangeListener((v, foco) -> { if (!foco) perfil.guardarDescripcion(); });
+
         findViewById(R.id.btnAgregarHabilidad).setOnClickListener(v -> agregarHabilidad());
         habilidad.setOnEditorActionListener((v, action, event) -> {
             if (action == EditorInfo.IME_ACTION_DONE) { agregarHabilidad(); return true; }
             return false;
         });
+
         findViewById(R.id.btnVolver).setOnClickListener(v -> finish());
+
         perfil.getNombre().observe(this, valor -> ((TextView) findViewById(R.id.tvNombre)).setText(valor));
+
+        perfil.getCambiandoNombre().observe(
+                this,
+                valor -> actualizarEdicion());
+
         perfil.getEstadoGuardado().observe(this, valor -> ((TextView) findViewById(R.id.tvEstadoGuardado)).setText(valor));
+
         perfil.getDescripcion().observe(this, valor -> {
             if (valor.equals(descripcion.getText().toString())) return;
             pintando = true;
             descripcion.setText(valor);
             pintando = false;
         });
+
+        findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> {
+            perfil.detener();
+            proyectos.detener();
+            sesion.cerrarSesion();
+            navegar(LoginActivity.class);
+        });
+
         perfil.getHabilidades().observe(this, this::mostrarHabilidades);
+
         perfil.getErrorHabilidad().observe(this, valor -> habilidad.setError(valor));
+
         perfil.getHabilidadAgregada().observe(this, evento -> {
             if (evento.consumir() != null) habilidad.setText("");
         });
+
         perfil.getCargado().observe(this, valor -> actualizarEdicion());
+
         perfil.getCambiandoHabilidad().observe(this, valor -> actualizarEdicion());
+
         proyectos.getProyectos().observe(this, datos -> {
             List<Proyecto> favoritos = new ArrayList<>();
             for (Proyecto p : datos) if (p.isFavorito()) favoritos.add(p);
             adapter.mostrar(favoritos);
             findViewById(R.id.tvSinProyectos).setVisibility(favoritos.isEmpty() ? View.VISIBLE : View.GONE);
         });
+
         proyectos.getError().observe(this, error -> {
             if (error) {
                 findViewById(R.id.tvSinProyectos).setVisibility(View.GONE);
                 avisar(proyectos.getSincronizacion().getValue());
             }
         });
+
         observarMensajes(perfil);
+
         observarMensajes(proyectos);
     }
 
     private void agregarHabilidad() { if (exigirSesion()) perfil.agregarHabilidad(habilidad.getText().toString()); }
 
     private void actualizarEdicion() {
-        boolean cargado = Boolean.TRUE.equals(perfil.getCargado().getValue());
-        boolean ocupado = Boolean.TRUE.equals(perfil.getCambiandoHabilidad().getValue());
+        boolean cargado =
+                Boolean.TRUE.equals(perfil.getCargado().getValue());
+        boolean ocupado =
+                Boolean.TRUE.equals(perfil.getCambiandoHabilidad().getValue());
+        boolean guardandoNombre =
+                Boolean.TRUE.equals(perfil.getCambiandoNombre().getValue());
+
         descripcion.setEnabled(cargado);
+
         habilidad.setEnabled(cargado && !ocupado);
-        findViewById(R.id.btnAgregarHabilidad).setEnabled(cargado && !ocupado);
+
+        findViewById(R.id.btnAgregarHabilidad).setEnabled(
+                cargado && !ocupado);
+
+        findViewById(R.id.btnEditarNombre).setEnabled(
+                Boolean.TRUE.equals(perfil.getCargado().getValue())
+                        && !guardandoNombre);
+    }
+
+    private void mostrarEditorNombre() {
+        if (!exigirSesion()) return;
+
+        EditText entrada = new EditText(this);
+
+        entrada.setHint("Nombre del perfil");
+        entrada.setSingleLine(true);
+        entrada.setInputType(
+                InputType.TYPE_CLASS_TEXT
+                        | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+
+        entrada.setFilters(new InputFilter[]{
+                new InputFilter.LengthFilter(80)
+        });
+
+        String actual = perfil.getNombre().getValue();
+        entrada.setText(actual == null ? "" : actual);
+        entrada.setSelection(entrada.getText().length());
+
+        AlertDialog dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle("Editar nombre")
+                .setView(entrada)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton("Guardar", null)
+                .create();
+
+        dialogo.show();
+
+        dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String nuevoNombre =
+                            entrada.getText().toString().trim();
+
+                    if (nuevoNombre.isEmpty()) {
+                        entrada.setError("Ingresa un nombre");
+                        entrada.requestFocus();
+                        return;
+                    }
+
+                    if (!exigirSesion()) {
+                        dialogo.dismiss();
+                        return;
+                    }
+
+                    perfil.guardarNombre(nuevoNombre);
+                    dialogo.dismiss();
+                });
     }
 
     private void mostrarHabilidades(List<String> habilidades) {
@@ -106,19 +210,23 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
         findViewById(R.id.tvSinHabilidades).setVisibility(habilidades.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    @Override protected void onStart() {
+    @Override
+    protected void onStart() {
         super.onStart();
         if (!exigirSesion()) return;
         perfil.iniciar(); proyectos.iniciar();
     }
 
-    @Override protected void onStop() { perfil.detener(); proyectos.detener(); super.onStop(); }
+    @Override
+    protected void onStop() { perfil.detener(); proyectos.detener(); super.onStop(); }
 
-    @Override public void editar(Proyecto p) {
+    @Override
+    public void editar(Proyecto p) {
         if (exigirSesion()) startActivity(new Intent(this, ProyectoFormActivity.class).putExtra("proyectoId", p.getId()));
     }
 
-    @Override public void eliminar(Proyecto p) {
+    @Override
+    public void eliminar(Proyecto p) {
         if (Boolean.TRUE.equals(proyectos.getEliminando().getValue())) return;
         new MaterialAlertDialogBuilder(this).setTitle(R.string.perfil_eliminar_titulo)
                 .setMessage(getString(R.string.perfil_eliminar_mensaje, p.getTitulo()))
@@ -128,7 +236,8 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
                 }).show();
     }
 
-    @Override public void favorito(Proyecto p) {
+    @Override
+    public void favorito(Proyecto p) {
         if (exigirSesion()) proyectos.alternarFavorito(p);
     }
 }

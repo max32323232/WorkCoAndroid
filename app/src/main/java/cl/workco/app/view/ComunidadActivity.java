@@ -48,12 +48,12 @@ public class ComunidadActivity extends BaseActivity {
             int id = item.getItemId();
             if (id == R.id.nav_comunidad) return true;
             if (id == R.id.nav_proyectos) {
-                if (sesion.getUsuario() != null) {
+                if (exigirSesion()) {
                     startActivity(new Intent(this, MainActivity.class));
                     return true;
                 }
-                avisar(getString(R.string.registrate_proyectos));
-                return false; // rechaza el cambio de pestaña
+
+                return false;
             }
             return false;
         });
@@ -67,7 +67,8 @@ public class ComunidadActivity extends BaseActivity {
         observarMensajes(viewModel);
     }
 
-    @Override protected void prepararPantalla(int layout) {
+    @Override
+    protected void prepararPantalla(int layout) {
         // Insets solo de barras del sistema (ignoramos IME porque hay BottomNav fijo)
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(layout);
@@ -84,10 +85,8 @@ public class ComunidadActivity extends BaseActivity {
     }
 
     private void abrirPerfil() {
-        if (sesion.getUsuario() != null) {
+        if (exigirSesion()) {
             startActivity(new Intent(this, PerfilActivity.class));
-        } else {
-            startActivity(new Intent(this, LoginActivity.class));
         }
     }
 
@@ -119,9 +118,16 @@ public class ComunidadActivity extends BaseActivity {
                 !carga && adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
-    @Override protected void onStart() {
+    @Override
+    protected void onStart() {
         super.onStart();
-        viewModel.cargar();   // público: sin exigirSesion
+
+        if (!exigirSesion()) return;
+
+        ((BottomNavigationView) findViewById(R.id.bottomNav))
+                .setSelectedItemId(R.id.nav_comunidad);
+
+        viewModel.cargar();
     }
 
     @Override protected void onStop() {

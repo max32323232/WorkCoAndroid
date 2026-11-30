@@ -28,25 +28,51 @@ public class ComunidadViewModel extends BaseViewModel {
     public LiveData<Boolean> getCargando() { return cargando; }
 
     public void cargar() {
+        detener();
+
         Usuario usuario = getUsuario();
-        String cuenta = usuario != null ? usuario.getUid() : null;
-        int version = ++generacion;
+
+        comunidad.setValue(new Comunidad(
+                Collections.emptyList(),
+                Collections.emptyMap()));
+
+        cargando.setValue(false);
+
+        if (usuario == null) return;
+
+        String cuenta = usuario.getUid();
+        int version = generacion;
+
         cargando.setValue(true);
-        comunidad.setValue(new Comunidad(Collections.emptyList(), Collections.emptyMap()));
+
         repo.cargar(resultado -> {
             if (version != generacion) return;
-            if (cuenta != null && !sesionValida(cuenta)) return;
+            if (!sesionValida(cuenta)) return;
+
             cargando.setValue(false);
-            if (!resultado.esExitoso()) { avisar(resultado.getError()); return; }
+
+            if (!resultado.esExitoso()) {
+                avisar(resultado.getError());
+                return;
+            }
+
             Comunidad datos = resultado.getDato();
             List<Proyecto> otros = new ArrayList<>();
+
             for (Proyecto p : datos.getProyectos()) {
-                if (cuenta == null || !cuenta.equals(p.getUserId())) otros.add(p);
+                if (!cuenta.equals(p.getUserId())) {
+                    otros.add(p);
+                }
             }
+
             Collections.sort(otros, (a, b) ->
                     Objects.toString(a.getTitulo(), "")
-                            .compareToIgnoreCase(Objects.toString(b.getTitulo(), "")));
-            comunidad.setValue(new Comunidad(otros, datos.getAutores()));
+                            .compareToIgnoreCase(
+                                    Objects.toString(b.getTitulo(), "")));
+
+            comunidad.setValue(new Comunidad(
+                    otros,
+                    datos.getAutores()));
         });
     }
 
