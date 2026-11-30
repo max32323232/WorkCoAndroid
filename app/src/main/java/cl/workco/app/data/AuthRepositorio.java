@@ -55,8 +55,14 @@ public class AuthRepositorio {
                     .collection("usuarios").document(uid)
                     .set(datos)
                     .addOnCompleteListener(tf -> {
-                        if (tf.isSuccessful()) receptor.recibir(Resultado.exito(usuarioActual()));
-                        else receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(tf.getException())));
+                        if (tf.isSuccessful()) {
+                            receptor.recibir(Resultado.exito(usuarioActual()));
+                        } else {
+                            cerrarSesion();
+
+                            receptor.recibir(Resultado.fallo(
+                                    ErroresFirebase.mensaje(tf.getException())));
+                        }
                     });
         });
     }

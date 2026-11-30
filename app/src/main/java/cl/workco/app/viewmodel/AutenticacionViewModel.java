@@ -14,7 +14,7 @@ public class AutenticacionViewModel extends BaseViewModel {
     private final MutableLiveData<Boolean> ocupado = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> autenticado = new MutableLiveData<>(false);
     private final MutableLiveData<Map<String, String>> errores = new MutableLiveData<>(Collections.emptyMap());
-
+    private boolean accesoPreparado;
     public AutenticacionViewModel(AuthRepositorio auth, ConexionRepositorio conexion) { super(auth, conexion); }
 
     public LiveData<Boolean> getOcupado() { return ocupado; }
@@ -43,5 +43,10 @@ public class AutenticacionViewModel extends BaseViewModel {
         };
         if (confirmacion == null) auth.ingresar(email, clave, receptor);
         else auth.registrar(email, clave, nombre.trim(), receptor);
+    }
+    public void prepararAcceso() {
+        if (accesoPreparado) return;
+        accesoPreparado = true;
+        auth.cerrarSesion();
     }
 }

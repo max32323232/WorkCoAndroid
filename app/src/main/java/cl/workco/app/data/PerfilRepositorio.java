@@ -10,6 +10,8 @@ import com.google.firebase.firestore.SetOptions;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class PerfilRepositorio {
     public static final String COLLECTION_NAME = "usuarios";
@@ -32,6 +34,43 @@ public class PerfilRepositorio {
             receptor.recibir(Resultado.exito(new Perfil(snap.getString("nombre"), snap.getString("descripcion"), habilidades)));
         });
         return registro::remove;
+    }
+
+    public void guardarNombre(
+            String uid,
+            String nombre,
+            Receptor<Void> receptor) {
+
+        escribir(uid, "nombre", nombre, resultado -> {
+            if (!resultado.esExitoso()) {
+                receptor.recibir(resultado);
+                return;
+            }
+
+            FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
+
+            if (usuario == null || !uid.equals(usuario.getUid())) {
+                receptor.recibir(Resultado.fallo(
+                        "Tu sesión cambió. Vuelve a iniciar sesión."));
+                return;
+            }
+
+            UserProfileChangeRequest cambios =
+                    new UserProfileChangeRequest.Builder()
+                            .setDisplayName(nombre)
+                            .build();
+
+            usuario.updateProfile(cambios).addOnCompleteListener(tarea -> {
+                if (tarea.isSuccessful()) {
+                    receptor.recibir(Resultado.exito(null));
+                } else {
+                    receptor.recibir(Resultado.fallo(
+                            "El nombre se guardó en el perfil, pero no se pudo "
+                                    + "actualizar en Authentication. "
+                                    + "Vuelve a guardarlo para reintentar."));
+                }
+            });
+        });
     }
 
     public void guardarDescripcion(String uid, String descripcion, Receptor<Void> receptor) {

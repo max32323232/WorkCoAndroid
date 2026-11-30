@@ -12,6 +12,7 @@ import java.util.Map;
 public abstract class AutenticacionActivity extends BaseActivity {
     private EditText nombre, email, password, confirm;
     private AutenticacionViewModel viewModel;
+
     private boolean navegando;
 
     protected abstract boolean esRegistro();
@@ -20,6 +21,7 @@ public abstract class AutenticacionActivity extends BaseActivity {
         super.onCreate(state);
         prepararPantalla(R.layout.activity_auth);
         viewModel = modelo(AutenticacionViewModel.class);
+        viewModel.prepararAcceso();
         nombre = findViewById(R.id.name);
         email = findViewById(R.id.email);
         password = findViewById(R.id.password);
@@ -79,12 +81,8 @@ public abstract class AutenticacionActivity extends BaseActivity {
 
     private void abrirPrincipal() {
         if (navegando) return;
-        navegando = true;
-        finish(); // vuelve a la Comunidad (launcher público)
-    }
 
-    @Override protected void onStart() {
-        super.onStart();
-        if (sesion.getUsuario() != null) abrirPrincipal();
+        navegando = true;
+        navegar(ComunidadActivity.class);
     }
 }

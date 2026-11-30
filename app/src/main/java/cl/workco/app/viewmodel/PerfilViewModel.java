@@ -17,6 +17,8 @@ public class PerfilViewModel extends BaseViewModel {
     private final Temporizador temporizador;
     private final Runnable tareaGuardado = this::guardarDescripcion;
     private final MutableLiveData<String> nombre = new MutableLiveData<>("Usuario");
+    private final MutableLiveData<Boolean> cambiandoNombre =
+            new MutableLiveData<>(false);
     private final MutableLiveData<String> descripcion = new MutableLiveData<>("");
     private final MutableLiveData<List<String>> habilidades = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<String> estadoGuardado = new MutableLiveData<>("");
@@ -37,6 +39,9 @@ public class PerfilViewModel extends BaseViewModel {
 
     public LiveData<String> getNombre() { return nombre; }
     public LiveData<String> getDescripcion() { return descripcion; }
+    public LiveData<Boolean> getCambiandoNombre() {
+        return cambiandoNombre;
+    }
     public LiveData<List<String>> getHabilidades() { return habilidades; }
     public LiveData<String> getEstadoGuardado() { return estadoGuardado; }
     public LiveData<String> getErrorHabilidad() { return errorHabilidad; }
@@ -70,6 +75,50 @@ public class PerfilViewModel extends BaseViewModel {
             }
             habilidades.setValue(perfil.getHabilidades());
             cargado.setValue(true);
+        });
+    }
+
+    public void guardarNombre(String entrada) {
+        if (!sesionValida(uid)) {
+            avisar("Vuelve a iniciar sesión.");
+            return;
+        }
+
+        if (!Boolean.TRUE.equals(cargado.getValue())) {
+            avisar("Espera a que cargue tu perfil.");
+            return;
+        }
+
+        if (Boolean.TRUE.equals(cambiandoNombre.getValue())) return;
+
+        String nuevoNombre = entrada == null ? "" : entrada.trim();
+
+        if (nuevoNombre.isEmpty() || nuevoNombre.length() > 80) {
+            avisar("El nombre debe tener entre 1 y 80 caracteres.");
+            return;
+        }
+
+        if (!conexion.hayInternet()) {
+            avisar("Necesitas conexión a internet para guardar el nombre.");
+            return;
+        }
+
+        String cuenta = uid;
+        cambiandoNombre.setValue(true);
+
+        repo.guardarNombre(cuenta, nuevoNombre, resultado -> {
+            if (cerrado || !cuenta.equals(uid)) return;
+
+            cambiandoNombre.setValue(false);
+
+            if (!sesionValida(cuenta)) return;
+
+            if (resultado.esExitoso()) {
+                nombre.setValue(nuevoNombre);
+                avisar("Nombre actualizado.");
+            } else {
+                avisar(resultado.getError());
+            }
         });
     }
 
