@@ -21,13 +21,16 @@ public class AutenticacionViewModel extends BaseViewModel {
     public LiveData<Boolean> getAutenticado() { return autenticado; }
     public LiveData<Map<String, String>> getErrores() { return errores; }
 
-    public void ingresar(String correo, String clave) { autenticar(correo, clave, null); }
-    public void registrar(String correo, String clave, String confirmacion) { autenticar(correo, clave, confirmacion); }
+    public void ingresar(String correo, String clave) { autenticar(null, correo, clave, null); }
 
-    private void autenticar(String correo, String clave, String confirmacion) {
+    public void registrar(String correo, String clave, String confirmacion, String nombre) {
+        autenticar(nombre, correo, clave, confirmacion);
+    }
+
+    private void autenticar(String nombre, String correo, String clave, String confirmacion) {
         if (Boolean.TRUE.equals(ocupado.getValue())) return;
         String email = correo.trim();
-        Map<String, String> validacion = Validaciones.credenciales(email, clave, confirmacion);
+        Map<String, String> validacion = Validaciones.credenciales(nombre, email, clave, confirmacion);
         errores.setValue(validacion);
         if (!validacion.isEmpty()) return;
         if (!conexion.hayInternet()) { avisar("Sin conexión a internet."); return; }
@@ -39,6 +42,6 @@ public class AutenticacionViewModel extends BaseViewModel {
             else avisar(resultado.getError());
         };
         if (confirmacion == null) auth.ingresar(email, clave, receptor);
-        else auth.registrar(email, clave, receptor);
+        else auth.registrar(email, clave, nombre.trim(), receptor);
     }
 }

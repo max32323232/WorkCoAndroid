@@ -18,6 +18,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
+import java.util.ArrayList;
 
 public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acciones {
     private EditText descripcion, habilidad;
@@ -67,8 +68,10 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
         perfil.getCargado().observe(this, valor -> actualizarEdicion());
         perfil.getCambiandoHabilidad().observe(this, valor -> actualizarEdicion());
         proyectos.getProyectos().observe(this, datos -> {
-            adapter.mostrar(datos);
-            findViewById(R.id.tvSinProyectos).setVisibility(datos.isEmpty() ? View.VISIBLE : View.GONE);
+            List<Proyecto> favoritos = new ArrayList<>();
+            for (Proyecto p : datos) if (p.isFavorito()) favoritos.add(p);
+            adapter.mostrar(favoritos);
+            findViewById(R.id.tvSinProyectos).setVisibility(favoritos.isEmpty() ? View.VISIBLE : View.GONE);
         });
         proyectos.getError().observe(this, error -> {
             if (error) {
@@ -123,5 +126,9 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     if (exigirSesion()) proyectos.eliminar(p);
                 }).show();
+    }
+
+    @Override public void favorito(Proyecto p) {
+        if (exigirSesion()) proyectos.alternarFavorito(p);
     }
 }

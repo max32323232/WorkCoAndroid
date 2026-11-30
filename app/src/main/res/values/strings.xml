@@ -33,7 +33,33 @@
     <string name="comunidad_vacio">Aún no hay proyectos de otros usuarios.</string>
     <string name="comunidad_autor">Autor: %1$s</string>
     <string name="comunidad_subtitulo">Descubre en qué están trabajando otros estudiantes.</string>
+
     <string-array name="states">
         <item>Activo</item><item>Completado</item><item>Archivado</item>
     </string-array>
+
+    <string name="logo_wco">WCo</string>
+    <string name="search_hint">Buscar usuarios o proyectos</string>
+    <string name="nav_comunidad">Comunidad</string>
+    <string name="nav_proyectos">Mis proyectos</string>
+    <string name="registrate_proyectos">Regístrate para ver tus proyectos</string>
+
+    <string name="back">Volver</string>
+    <string name="name">Nombre completo</string>
+
+    <string-array name="categories">
+        <item>Desarrollo de Software</item>
+        <item>Diseño UX/UI</item>
+        <item>Bases de Datos</item>
+        <item>Investigación</item>
+        <item>Redes e Infraestructura</item>
+        <item>Inteligencia Artificial</item>
+        <item>Análisis de Datos</item>
+        <item>Gestión de Proyectos</item>
+        <item>Ciencias Básicas</item>
+        <item>Ingeniería</item>
+        <item>Marketing y Negocios</item>
+        <item>Otros</item>
+    </string-array>
+
 </resources>

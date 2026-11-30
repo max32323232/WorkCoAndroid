@@ -55,20 +55,16 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Campo: categoría -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/category">
+            android:labelFor="@id/category"
+            android:text="@string/category" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/category"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textCapSentences"
-                android:maxLength="40"
-                android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
+        <Spinner
+            android:id="@+id/category"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
 
         <!-- Campo: estado -->
         <TextView
@@ -82,6 +78,13 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:entries="@array/states" />
+
+        <CheckBox
+            android:id="@+id/favorito"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/marcar_favorito" />
 
         <!-- Indicador de carga y mensajes -->
         <ProgressBar

@@ -8,7 +8,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import cl.workco.app.R;
 import cl.workco.app.model.Proyecto;
+import cl.workco.app.model.Usuario;
 import cl.workco.app.viewmodel.ProyectosViewModel;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MainActivity extends BaseActivity implements ProyectoAdapter.Acciones {
@@ -23,15 +25,23 @@ public class MainActivity extends BaseActivity implements ProyectoAdapter.Accion
         RecyclerView list = findViewById(R.id.list);
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
+
         findViewById(R.id.add).setOnClickListener(v -> abrir(ProyectoFormActivity.class));
-        findViewById(R.id.profile).setOnClickListener(v -> abrir(PerfilActivity.class));
-        findViewById(R.id.community).setOnClickListener(v -> abrir(ComunidadActivity.class));
+        findViewById(R.id.btnPerfil).setOnClickListener(v ->
+                startActivity(new Intent(this, PerfilActivity.class)));
         findViewById(R.id.retry).setOnClickListener(v -> { if (exigirSesion()) viewModel.iniciar(); });
-        findViewById(R.id.logout).setOnClickListener(v -> {
-            viewModel.limpiar();
-            sesion.cerrarSesion();
-            navegar(LoginActivity.class);
+
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        bottomNav.setSelectedItemId(R.id.nav_proyectos);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_comunidad) {
+                finish(); // vuelve a ComunidadActivity
+                return true;
+            }
+            return id == R.id.nav_proyectos;
         });
+
         viewModel.getProyectos().observe(this, proyectos -> { adapter.mostrar(proyectos); actualizarEstado(); });
         viewModel.getCargando().observe(this, valor -> actualizarEstado());
         viewModel.getEliminando().observe(this, valor -> actualizarEstado());
@@ -43,7 +53,9 @@ public class MainActivity extends BaseActivity implements ProyectoAdapter.Accion
     @Override protected void onStart() {
         super.onStart();
         if (!exigirSesion()) return;
-        ((TextView) findViewById(R.id.account)).setText(sesion.getUsuario().getCorreo());
+        Usuario u = sesion.getUsuario();
+        // Legacy: sin displayName => cae a prefijo del correo vía nombreParaMostrar
+        ((TextView) findViewById(R.id.userName)).setText(u.nombreParaMostrar(null));
         viewModel.iniciar();
     }
 
@@ -74,6 +86,10 @@ public class MainActivity extends BaseActivity implements ProyectoAdapter.Accion
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     if (exigirSesion()) viewModel.eliminar(p);
                 }).show();
+    }
+
+    @Override public void favorito(Proyecto p) {
+        if (exigirSesion()) viewModel.alternarFavorito(p);
     }
 
     @Override protected void onStop() { viewModel.detener(); super.onStop(); }

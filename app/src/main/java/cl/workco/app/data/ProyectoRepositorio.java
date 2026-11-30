@@ -60,6 +60,7 @@ public class ProyectoRepositorio {
         cambios.put("titulo", p.getTitulo());
         cambios.put("descripcion", p.getDescripcion());
         cambios.put("categoria", p.getCategoria());
+        cambios.put("favorito", p.isFavorito());
         cambios.put("estado", p.getEstado());
         if (!editar) cambios.put("userId", p.getUserId());
         (editar ? db().collection(COLLECTION_NAME).document(p.getId()).update(cambios)
@@ -80,5 +81,16 @@ public class ProyectoRepositorio {
     private boolean sesionValida(String uid) {
         return FirebaseAuth.getInstance().getCurrentUser() != null
                 && FirebaseAuth.getInstance().getCurrentUser().getUid().equals(uid);
+    }
+
+    public void marcarFavorito(String id, String uid, boolean favorito, Receptor<Void> receptor) {
+        if (!sesionValida(uid)) {
+            receptor.recibir(Resultado.fallo("Tu sesión no es válida. Vuelve a iniciar sesión."));
+            return;
+        }
+        db().collection(COLLECTION_NAME).document(id).update("favorito", favorito)
+                .addOnCompleteListener(t -> receptor.recibir(
+                        t.isSuccessful() ? Resultado.exito(null)
+                                : Resultado.fallo(ErroresFirebase.mensaje(t.getException()))));
     }
 }

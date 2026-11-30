@@ -17,6 +17,7 @@ public class ProyectoAdapter extends RecyclerView.Adapter<ProyectoAdapter.Fila> 
     public interface Acciones {
         void editar(Proyecto proyecto);
         void eliminar(Proyecto proyecto);
+        void favorito(Proyecto proyecto);
     }
     private final List<Proyecto> datos = new ArrayList<>();
     private final Acciones acciones;
@@ -36,6 +37,8 @@ public class ProyectoAdapter extends RecyclerView.Adapter<ProyectoAdapter.Fila> 
         fila.titulo.setText(p.getTitulo());
         fila.descripcion.setText(p.getDescripcion());
         fila.detalle.setText(p.getCategoria() + " · " + p.getEstado());
+        fila.star.setImageResource(p.isFavorito() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline);
+        fila.star.setOnClickListener(v -> acciones.favorito(p));
         fila.itemView.findViewById(R.id.edit).setOnClickListener(v -> acciones.editar(p));
         fila.itemView.findViewById(R.id.delete).setOnClickListener(v -> acciones.eliminar(p));
     }
@@ -44,11 +47,13 @@ public class ProyectoAdapter extends RecyclerView.Adapter<ProyectoAdapter.Fila> 
 
     static class Fila extends RecyclerView.ViewHolder {
         final TextView titulo, descripcion, detalle;
+        final android.widget.ImageButton star;
         Fila(View view) {
             super(view);
             titulo = view.findViewById(R.id.title);
             descripcion = view.findViewById(R.id.description);
             detalle = view.findViewById(R.id.details);
+            star = view.findViewById(R.id.star);
         }
     }
 }

@@ -11,15 +11,20 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WorkCo">
 
-        <!-- Pantalla de inicio: Login (punto de entrada de la app) -->
         <activity
-            android:name=".view.LoginActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".view.ComunidadActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <!-- Pantalla de inicio: Login (punto de entrada de la app) -->
+        <activity
+            android:name=".view.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize">
         </activity>
 
         <!-- Registro de usuarios -->
@@ -43,10 +48,5 @@
             android:name=".view.ProyectoFormActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".view.ComunidadActivity"
-            android:exported="false" />
-
     </application>
 </manifest>
