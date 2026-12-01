@@ -19,7 +19,22 @@
     <string name="perfil_ir">Mi perfil</string>
     <string name="perfil_volver">Volver</string>
     <string name="perfil_proyecto_eliminado">Proyecto eliminado.</string>
+    <string name="perfil_institucion">Institución educativa</string>
+    <string name="perfil_guardar_institucion">Guardar institución</string>
 
+    <string-array name="instituciones_educativas">
+        <item>Selecciona tu institución</item>
+        <item>Universidad Santo Tomás</item>
+        <item>Instituto Profesional Santo Tomás</item>
+        <item>Centro de Formación Técnica Santo Tomás</item>
+        <item>INACAP</item>
+        <item>Duoc UC</item>
+        <item>AIEP</item>
+    </string-array>
 
     <string name="marcar_favorito">Marcar como favorito</string>
+    <string name="proyecto_institucion">Institución donde se publicará</string>
+    <string name="proyecto_visibilidad">Visible para usuarios de esa institución. Tú podrás administrarlo en Mis proyectos.</string>
+    <string name="proyecto_sin_institucion">Sin institución: edita para publicar</string>
+    <string name="elegir_institucion">Elegir institución en Perfil</string>
 </resources>

@@ -22,9 +22,14 @@ import java.util.ArrayList;
 import android.text.InputFilter;
 import android.text.InputType;
 import androidx.appcompat.app.AlertDialog;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import java.util.Arrays;
+
 
 public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acciones {
     private EditText descripcion, habilidad;
+    private Spinner spInstitucion;
     private ChipGroup chips;
     private ProyectoAdapter adapter;
     private PerfilViewModel perfil;
@@ -37,6 +42,51 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
         prepararPantalla(R.layout.activity_perfil);
 
         perfil = modelo(PerfilViewModel.class);
+
+        spInstitucion = findViewById(R.id.spInstitucion);
+
+        ArrayAdapter<String> institucionesAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                new ArrayList<>(Arrays.asList(
+                        getResources().getStringArray(
+                                R.array.instituciones_educativas))));
+
+        institucionesAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item);
+
+        spInstitucion.setAdapter(institucionesAdapter);
+
+        findViewById(R.id.btnGuardarInstitucion).setOnClickListener(v -> {
+            if (!exigirSesion()) return;
+
+            if (spInstitucion.getSelectedItemPosition() <= 0) {
+                avisar("Selecciona tu institución educativa.");
+                return;
+            }
+
+            perfil.guardarInstitucion(
+                    spInstitucion.getSelectedItem().toString());
+        });
+
+        perfil.getInstitucion().observe(this, valor -> {
+            int posicion = 0;
+
+            if (valor != null && !valor.isEmpty()) {
+                posicion = institucionesAdapter.getPosition(valor);
+
+                if (posicion < 0) {
+                    institucionesAdapter.add(valor);
+                    posicion = institucionesAdapter.getPosition(valor);
+                }
+            }
+
+            spInstitucion.setSelection(Math.max(posicion, 0));
+        });
+
+        perfil.getCambiandoInstitucion().observe(
+                this,
+                valor -> actualizarEdicion());
 
         findViewById(R.id.btnEditarNombre)
                 .setOnClickListener(v -> mostrarEditorNombre());
@@ -58,9 +108,13 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
         lista.setAdapter(adapter);
 
         descripcion.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
-            @Override public void afterTextChanged(Editable s) { if (!pintando) perfil.cambiarDescripcion(s.toString()); }
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (!pintando) perfil.cambiarDescripcion(s.toString()); }
         });
 
         descripcion.setOnFocusChangeListener((v, foco) -> { if (!foco) perfil.guardarDescripcion(); });
@@ -129,12 +183,21 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
     private void agregarHabilidad() { if (exigirSesion()) perfil.agregarHabilidad(habilidad.getText().toString()); }
 
     private void actualizarEdicion() {
+        boolean guardandoInstitucion = Boolean.TRUE.equals(
+                perfil.getCambiandoInstitucion().getValue());
+        boolean permiteInstitucion = Boolean.TRUE.equals(
+                perfil.getCargado().getValue()) && !guardandoInstitucion;
         boolean cargado =
                 Boolean.TRUE.equals(perfil.getCargado().getValue());
         boolean ocupado =
                 Boolean.TRUE.equals(perfil.getCambiandoHabilidad().getValue());
         boolean guardandoNombre =
                 Boolean.TRUE.equals(perfil.getCambiandoNombre().getValue());
+
+        spInstitucion.setEnabled(permiteInstitucion);
+
+        findViewById(R.id.btnGuardarInstitucion)
+                .setEnabled(permiteInstitucion);
 
         descripcion.setEnabled(cargado);
 

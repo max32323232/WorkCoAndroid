@@ -4,6 +4,8 @@ import cl.workco.app.model.Comunidad;
 import cl.workco.app.model.Proyecto;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
+import cl.workco.app.model.Validaciones;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,8 +21,13 @@ public class ComunidadRepositorio {
         return db;
     }
 
-    public void cargar(Receptor<Comunidad> receptor) {
-        db().collection("proyectos").get().addOnCompleteListener(t -> {
+    public void cargar(String institucion, Receptor<Comunidad> receptor) {
+        if (!Validaciones.institucion(institucion)) {
+            receptor.recibir(Resultado.fallo("Selecciona tu institución en Perfil."));
+            return;
+        }
+        db().collection("proyectos").whereEqualTo("institucion", institucion)
+                .get(Source.SERVER).addOnCompleteListener(t -> {
             if (!t.isSuccessful()) { receptor.recibir(Resultado.fallo(ErroresFirebase.mensaje(t.getException()))); return; }
             List<Proyecto> proyectos = new ArrayList<>();
             Set<String> uids = new HashSet<>();

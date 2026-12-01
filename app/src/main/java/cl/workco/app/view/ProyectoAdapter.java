@@ -36,7 +36,9 @@ public class ProyectoAdapter extends RecyclerView.Adapter<ProyectoAdapter.Fila> 
         Proyecto p = datos.get(pos);
         fila.titulo.setText(p.getTitulo());
         fila.descripcion.setText(p.getDescripcion());
-        fila.detalle.setText(p.getCategoria() + " · " + p.getEstado());
+        String institucion = p.getInstitucion().isEmpty()
+                ? fila.itemView.getContext().getString(R.string.proyecto_sin_institucion) : p.getInstitucion();
+        fila.detalle.setText(p.getCategoria() + " · " + p.getEstado() + " · " + institucion);
         fila.star.setImageResource(p.isFavorito() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline);
         fila.star.setOnClickListener(v -> acciones.favorito(p));
         fila.itemView.findViewById(R.id.edit).setOnClickListener(v -> acciones.editar(p));

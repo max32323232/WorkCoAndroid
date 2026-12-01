@@ -57,6 +57,31 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:text="Editar nombre" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:labelFor="@id/spInstitucion"
+            android:text="@string/perfil_institucion"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/primary" />
+
+        <Spinner
+            android:id="@+id/spInstitucion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:saveEnabled="false"
+            android:spinnerMode="dropdown" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGuardarInstitucion"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/perfil_guardar_institucion" />
 
         <!-- Descripción editable (autoguardado) -->
         <TextView

@@ -34,7 +34,7 @@ public class ComunidadAdapter extends RecyclerView.Adapter<ComunidadAdapter.Fila
         Proyecto p = datos.get(pos);
         fila.titulo.setText(p.getTitulo());
         fila.descripcion.setText(p.getDescripcion());
-        fila.detalle.setText(p.getCategoria() + " · " + p.getEstado());
+        fila.detalle.setText(p.getCategoria() + " · " + p.getEstado() + " · " + p.getInstitucion());
 
         String nombre = autores != null ? autores.get(p.getUserId()) : null;
         if (nombre == null || nombre.trim().isEmpty()) {

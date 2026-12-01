@@ -6,6 +6,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.TextView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import cl.workco.app.R;
@@ -41,6 +42,10 @@ public class ComunidadActivity extends BaseActivity {
         });
 
         findViewById(R.id.btnPerfil).setOnClickListener(v -> abrirPerfil());
+        findViewById(R.id.btnElegirInstitucion).setOnClickListener(v -> abrirPerfil());
+        findViewById(R.id.btnReintentarComunidad).setOnClickListener(v -> {
+            if (exigirSesion()) viewModel.cargar();
+        });
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         bottomNav.setSelectedItemId(R.id.nav_comunidad);
@@ -52,7 +57,6 @@ public class ComunidadActivity extends BaseActivity {
                     startActivity(new Intent(this, MainActivity.class));
                     return true;
                 }
-
                 return false;
             }
             return false;
@@ -64,11 +68,18 @@ public class ComunidadActivity extends BaseActivity {
             aplicarFiltro();
         });
         viewModel.getCargando().observe(this, valor -> actualizarEstado());
+        viewModel.getEstado().observe(this, valor -> actualizarEstado());
+        viewModel.getRequiereInstitucion().observe(this, valor -> actualizarEstado());
+        viewModel.getError().observe(this, valor -> actualizarEstado());
+        viewModel.getInstitucion().observe(this, valor -> {
+            ((TextView) findViewById(R.id.tvInstitucionComunidad)).setText(valor);
+            findViewById(R.id.tvInstitucionComunidad).setVisibility(
+                    valor == null || valor.isEmpty() ? View.GONE : View.VISIBLE);
+        });
         observarMensajes(viewModel);
     }
 
-    @Override
-    protected void prepararPantalla(int layout) {
+    @Override protected void prepararPantalla(int layout) {
         // Insets solo de barras del sistema (ignoramos IME porque hay BottomNav fijo)
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(layout);
@@ -114,19 +125,21 @@ public class ComunidadActivity extends BaseActivity {
     private void actualizarEstado() {
         boolean carga = Boolean.TRUE.equals(viewModel.getCargando().getValue());
         findViewById(R.id.progress).setVisibility(carga ? View.VISIBLE : View.GONE);
-        findViewById(R.id.tvVacio).setVisibility(
+        findViewById(R.id.estadoComunidad).setVisibility(
                 !carga && adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        String mensaje = viewModel.getEstado().getValue();
+        ((TextView) findViewById(R.id.tvVacio)).setText(mensaje == null || mensaje.isEmpty()
+                ? getString(R.string.comunidad_vacio) : mensaje);
+        findViewById(R.id.btnElegirInstitucion).setVisibility(
+                Boolean.TRUE.equals(viewModel.getRequiereInstitucion().getValue()) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnReintentarComunidad).setVisibility(
+                Boolean.TRUE.equals(viewModel.getError().getValue()) ? View.VISIBLE : View.GONE);
     }
 
-    @Override
-    protected void onStart() {
+    @Override protected void onStart() {
         super.onStart();
-
         if (!exigirSesion()) return;
-
-        ((BottomNavigationView) findViewById(R.id.bottomNav))
-                .setSelectedItemId(R.id.nav_comunidad);
-
+        ((BottomNavigationView) findViewById(R.id.bottomNav)).setSelectedItemId(R.id.nav_comunidad);
         viewModel.cargar();
     }
 

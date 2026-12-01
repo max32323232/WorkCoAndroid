@@ -67,6 +67,16 @@
                     app:tint="@color/primary" />
             </LinearLayout>
         </com.google.android.material.appbar.MaterialToolbar>
+        <TextView
+            android:id="@+id/tvInstitucionComunidad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/primary"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -86,15 +96,40 @@
         android:contentDescription="@string/loading"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/tvVacio"
+    <LinearLayout
+        android:id="@+id/estadoComunidad"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:gravity="center"
+        android:orientation="vertical"
         android:padding="24dp"
-        android:text="@string/comunidad_vacio"
-        android:visibility="gone" />
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvVacio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/comunidad_vacio" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnElegirInstitucion"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/elegir_institucion"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReintentarComunidad"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/retry"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
