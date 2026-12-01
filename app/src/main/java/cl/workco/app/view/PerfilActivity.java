@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import android.text.InputFilter;
 import android.text.InputType;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import java.util.Arrays;
@@ -40,6 +42,19 @@ public class PerfilActivity extends BaseActivity implements ProyectoAdapter.Acci
         super.onCreate(state);
 
         prepararPantalla(R.layout.activity_perfil);
+
+        MaterialButtonToggleGroup temas = findViewById(R.id.grupoTema);
+        int modo = Apariencia.modoGuardado(this);
+        int seleccionado = modo == AppCompatDelegate.MODE_NIGHT_YES ? R.id.temaOscuro
+                : modo == AppCompatDelegate.MODE_NIGHT_NO ? R.id.temaClaro : R.id.temaSistema;
+        temas.check(seleccionado);
+        temas.addOnButtonCheckedListener((grupo, id, marcado) -> {
+            if (!marcado) return;
+            int elegido = id == R.id.temaOscuro ? AppCompatDelegate.MODE_NIGHT_YES
+                    : id == R.id.temaClaro ? AppCompatDelegate.MODE_NIGHT_NO
+                    : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+            Apariencia.guardar(this, elegido);
+        });
 
         perfil = modelo(PerfilViewModel.class);
 

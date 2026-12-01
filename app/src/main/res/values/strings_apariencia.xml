@@ -1,0 +1,7 @@
+<resources>
+    <string name="apariencia">Apariencia</string>
+    <string name="tema_sistema">Sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Oscuro</string>
+    <string name="tema_selector_desc">Tema de la aplicación</string>
+</resources>

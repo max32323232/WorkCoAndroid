@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp">
+    android:layout_marginBottom="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="1dp"
+            app:cardBackgroundColor="@color/surface"
+            app:strokeColor="@color/ui_card_border"
+            app:strokeWidth="1dp" >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -28,35 +34,42 @@
 
             <ImageButton
                 android:id="@+id/star"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/ui_icon_background"
                 android:contentDescription="@string/marcar_favorito"
-                android:src="@drawable/ic_star_outline" />
+                android:src="@drawable/ic_star_outline"
+            android:padding="12dp" />
         </LinearLayout>
 
         <!-- Detalles (categoría, estado, etc.) -->
         <TextView
             android:id="@+id/details"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:textColor="@color/secondary"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp" />
 
         <!-- Descripción -->
         <TextView
             android:id="@+id/description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="8dp"
+            android:textColor="@color/text"
+            android:textSize="15sp" />
 
         <!-- Acciones: editar y eliminar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:layout_marginTop="12dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/WorkCo.Button.Secondary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -64,11 +77,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/delete"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/WorkCo.Button.Danger"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/delete" />
+                android:text="@string/delete"
+            android:layout_marginStart="8dp" />
 
         </LinearLayout>
     </LinearLayout>
