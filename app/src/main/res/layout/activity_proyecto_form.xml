@@ -66,6 +66,27 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:labelFor="@id/institution"
+            android:text="@string/proyecto_institucion" />
+
+        <Spinner
+            android:id="@+id/institution"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:saveEnabled="false"
+            android:spinnerMode="dropdown" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="@string/proyecto_visibilidad"
+            android:textSize="12sp" />
+
         <!-- Campo: estado -->
         <TextView
             android:layout_width="match_parent"
@@ -100,6 +121,22 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPerfilFormulario"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/elegir_institucion"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReintentarFormulario"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/retry"
+            android:visibility="gone" />
 
         <!-- Botones -->
         <com.google.android.material.button.MaterialButton

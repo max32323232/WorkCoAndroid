@@ -1,5 +1,6 @@
 package cl.workco.app.view;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -18,7 +19,7 @@ import java.util.Map;
 
 public class ProyectoFormActivity extends BaseActivity {
     private EditText titulo, descripcion;
-    private Spinner categoria, estado;
+    private Spinner categoria, estado, institucion;
     private ProyectoFormViewModel viewModel;
     private boolean pintando;
     private android.widget.CheckBox favorito;
@@ -32,6 +33,17 @@ public class ProyectoFormActivity extends BaseActivity {
         descripcion = findViewById(R.id.description);
         categoria = findViewById(R.id.category);
         estado = findViewById(R.id.status);
+        institucion = findViewById(R.id.institution);
+        SelectorInstitucion.preparar(this, institucion);
+        institucion.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int posicion, long id) {
+                if (!pintando && Boolean.TRUE.equals(viewModel.getPuedePublicar().getValue())
+                        && !Boolean.TRUE.equals(viewModel.getCargando().getValue())) {
+                    viewModel.cambiarCampo("institution", SelectorInstitucion.valor(institucion));
+                }
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+        });
         favorito = findViewById(R.id.favorito);
         favorito.setOnCheckedChangeListener((b, checked) -> {
             if (!pintando) viewModel.cambiarFavorito(checked);
@@ -39,7 +51,7 @@ public class ProyectoFormActivity extends BaseActivity {
         ((TextView) findViewById(R.id.heading))
                 .setText(viewModel.esEdicion() ? R.string.edit_project : R.string.new_project);
 
-        // 1) Configurar AMBOS spinners ANTES de pintar datos
+        // Configurar las opciones antes de pintar los datos
         List<String> opcionesCat = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.categories)));
         ArrayAdapter<String> adapterCat = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, opcionesCat);
@@ -58,7 +70,7 @@ public class ProyectoFormActivity extends BaseActivity {
             @Override public void onNothingSelected(AdapterView<?> parent) { }
         });
 
-        // 2) Recién ahora pintar (el adapter ya existe)
+        // Pintar después de configurar los adaptadores
         mostrarDatos();
 
         escucharCampo(titulo, "title");
@@ -66,9 +78,18 @@ public class ProyectoFormActivity extends BaseActivity {
 
         findViewById(R.id.save).setOnClickListener(v -> { if (exigirSesion()) viewModel.guardar(); });
         findViewById(R.id.cancel).setOnClickListener(v -> finish());
+        findViewById(R.id.btnPerfilFormulario).setOnClickListener(v -> {
+            if (exigirSesion()) startActivity(new Intent(this, PerfilActivity.class));
+        });
+        findViewById(R.id.btnReintentarFormulario).setOnClickListener(v -> {
+            if (exigirSesion()) viewModel.cargar();
+        });
         viewModel.getCargado().observe(this, valor -> { if (valor) mostrarDatos(); actualizarEstado(); });
         viewModel.getCargando().observe(this, valor -> actualizarEstado());
         viewModel.getGuardando().observe(this, valor -> actualizarEstado());
+        viewModel.getPuedePublicar().observe(this, valor -> actualizarEstado());
+        viewModel.getRequiereInstitucion().observe(this, valor -> actualizarEstado());
+        viewModel.getErrorCarga().observe(this, valor -> actualizarEstado());
         viewModel.getMensaje().observe(this, valor -> ((TextView) findViewById(R.id.message)).setText(valor));
         viewModel.getErrores().observe(this, this::mostrarErrores);
         observarMensajes(viewModel);
@@ -89,6 +110,8 @@ public class ProyectoFormActivity extends BaseActivity {
         pintando = true;
         titulo.setText(viewModel.getCampo("title"));
         descripcion.setText(viewModel.getCampo("description"));
+        SelectorInstitucion.seleccionar(institucion, viewModel.getCampo("institution"));
+        favorito.setChecked(viewModel.getFavorito());
 
         ArrayAdapter<String> adapterCat = (ArrayAdapter<String>) categoria.getAdapter();
         if (adapterCat != null) {
@@ -118,6 +141,7 @@ public class ProyectoFormActivity extends BaseActivity {
         titulo.setError(errores.get("title"));
         descripcion.setError(errores.get("description"));
         if (errores.containsKey("category")) avisar(errores.get("category"));
+        if (errores.containsKey("institution")) avisar(errores.get("institution"));
         if (errores.containsKey("title")) titulo.requestFocus();
         else if (errores.containsKey("description")) descripcion.requestFocus();
         else if (errores.containsKey("status")) avisar(errores.get("status"));
@@ -128,13 +152,19 @@ public class ProyectoFormActivity extends BaseActivity {
         boolean guardando = Boolean.TRUE.equals(viewModel.getGuardando().getValue());
         boolean ocupado = guardando || Boolean.TRUE.equals(viewModel.getCargando().getValue());
         findViewById(R.id.progress).setVisibility(ocupado ? View.VISIBLE : View.GONE);
-        findViewById(R.id.save).setEnabled(!ocupado && cargado);
+        boolean puedePublicar = Boolean.TRUE.equals(viewModel.getPuedePublicar().getValue());
+        findViewById(R.id.save).setEnabled(!ocupado && cargado && puedePublicar);
         findViewById(R.id.cancel).setEnabled(!guardando);
         titulo.setEnabled(!ocupado && cargado);
         descripcion.setEnabled(!ocupado && cargado);
         categoria.setEnabled(!ocupado && cargado);
         estado.setEnabled(!ocupado && cargado);
+        institucion.setEnabled(!ocupado && cargado && puedePublicar);
         favorito.setEnabled(!ocupado && cargado);
+        findViewById(R.id.btnPerfilFormulario).setVisibility(
+                Boolean.TRUE.equals(viewModel.getRequiereInstitucion().getValue()) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnReintentarFormulario).setVisibility(
+                Boolean.TRUE.equals(viewModel.getErrorCarga().getValue()) ? View.VISIBLE : View.GONE);
     }
 
     @Override protected void onStart() { super.onStart(); if (exigirSesion()) viewModel.cargar(); }

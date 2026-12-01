@@ -26,9 +26,9 @@ public final class FactoriaViewModel implements ViewModelProvider.Factory {
         if (tipo == SesionViewModel.class) modelo = new SesionViewModel(auth);
         else if (tipo == AutenticacionViewModel.class) modelo = new AutenticacionViewModel(auth, conexion);
         else if (tipo == ProyectosViewModel.class) modelo = new ProyectosViewModel(auth, conexion, new ProyectoRepositorio());
-        else if (tipo == ComunidadViewModel.class) modelo = new ComunidadViewModel(auth, conexion, new ComunidadRepositorio());
+        else if (tipo == ComunidadViewModel.class) modelo = new ComunidadViewModel(auth, conexion, new ComunidadRepositorio(), new PerfilRepositorio());
         else if (tipo == ProyectoFormViewModel.class) modelo = new ProyectoFormViewModel(auth, conexion,
-                new ProyectoRepositorio(), SavedStateHandleSupport.createSavedStateHandle(extras));
+                new ProyectoRepositorio(), new PerfilRepositorio(), SavedStateHandleSupport.createSavedStateHandle(extras));
         else if (tipo == PerfilViewModel.class) {
             Handler handler = new Handler(Looper.getMainLooper());
             Temporizador temporizador = new Temporizador() {

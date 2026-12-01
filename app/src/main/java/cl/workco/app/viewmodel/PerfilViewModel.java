@@ -15,17 +15,30 @@ import java.util.List;
 public class PerfilViewModel extends BaseViewModel {
     private final PerfilRepositorio repo;
     private final Temporizador temporizador;
-    private final Runnable tareaGuardado = this::guardarDescripcion;
-    private final MutableLiveData<String> nombre = new MutableLiveData<>("Usuario");
+    private final Runnable tareaGuardado =
+            this::guardarDescripcion;
+    private final MutableLiveData<String> nombre =
+            new MutableLiveData<>("Usuario");
     private final MutableLiveData<Boolean> cambiandoNombre =
             new MutableLiveData<>(false);
-    private final MutableLiveData<String> descripcion = new MutableLiveData<>("");
-    private final MutableLiveData<List<String>> habilidades = new MutableLiveData<>(Collections.emptyList());
-    private final MutableLiveData<String> estadoGuardado = new MutableLiveData<>("");
-    private final MutableLiveData<String> errorHabilidad = new MutableLiveData<>();
-    private final MutableLiveData<Evento<Boolean>> habilidadAgregada = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> cambiandoHabilidad = new MutableLiveData<>(false);
-    private final MutableLiveData<Boolean> cargado = new MutableLiveData<>(false);
+    private final MutableLiveData<String> institucion =
+            new MutableLiveData<>("");
+    private final MutableLiveData<Boolean> cambiandoInstitucion =
+            new MutableLiveData<>(false);
+    private final MutableLiveData<String> descripcion =
+            new MutableLiveData<>("");
+    private final MutableLiveData<List<String>> habilidades =
+            new MutableLiveData<>(Collections.emptyList());
+    private final MutableLiveData<String> estadoGuardado =
+            new MutableLiveData<>("");
+    private final MutableLiveData<String> errorHabilidad =
+            new MutableLiveData<>();
+    private final MutableLiveData<Evento<Boolean>> habilidadAgregada =
+            new MutableLiveData<>();
+    private final MutableLiveData<Boolean> cambiandoHabilidad =
+            new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> cargado =
+            new MutableLiveData<>(false);
     private Suscripcion suscripcion;
     private int generacion, versionGuardado;
     private String uid, ultimaGuardada = "", ultimaEnviada = "";
@@ -37,44 +50,137 @@ public class PerfilViewModel extends BaseViewModel {
         this.temporizador = temporizador;
     }
 
-    public LiveData<String> getNombre() { return nombre; }
-    public LiveData<String> getDescripcion() { return descripcion; }
+    public LiveData<String> getNombre() {
+        return nombre;
+    }
+    public LiveData<String> getInstitucion() {
+        return institucion;
+    }
+
+    public LiveData<Boolean> getCambiandoInstitucion() {
+        return cambiandoInstitucion;
+    }
+    public LiveData<String> getDescripcion() {
+        return descripcion;
+    }
     public LiveData<Boolean> getCambiandoNombre() {
         return cambiandoNombre;
     }
-    public LiveData<List<String>> getHabilidades() { return habilidades; }
-    public LiveData<String> getEstadoGuardado() { return estadoGuardado; }
-    public LiveData<String> getErrorHabilidad() { return errorHabilidad; }
-    public LiveData<Evento<Boolean>> getHabilidadAgregada() { return habilidadAgregada; }
-    public LiveData<Boolean> getCambiandoHabilidad() { return cambiandoHabilidad; }
-    public LiveData<Boolean> getCargado() { return cargado; }
+    public LiveData<List<String>> getHabilidades() {
+        return habilidades;
+    }
+    public LiveData<String> getEstadoGuardado() {
+        return estadoGuardado;
+    }
+    public LiveData<String> getErrorHabilidad() {
+        return errorHabilidad;
+    }
+    public LiveData<Evento<Boolean>> getHabilidadAgregada() {
+        return habilidadAgregada;
+    }
+    public LiveData<Boolean> getCambiandoHabilidad() {
+        return cambiandoHabilidad;
+    }
+    public LiveData<Boolean> getCargado() {
+        return cargado;
+    }
 
     public void iniciar() {
         detenerEscucha();
         Usuario usuario = getUsuario();
         if (usuario == null) return;
         if (!usuario.getUid().equals(uid)) {
+
             temporizador.cancelar(tareaGuardado);
+
             descripcion.setValue(""); habilidades.setValue(Collections.emptyList());
+
+            institucion.setValue("");
+
+            cambiandoInstitucion.setValue(false);
+
             ultimaGuardada = ""; ultimaEnviada = ""; modificada = false; guardando = false;
+
             versionGuardado++; estadoGuardado.setValue(""); cambiandoHabilidad.setValue(false);
+
             cargado.setValue(false);
         }
+
         uid = usuario.getUid();
+
         nombre.setValue(usuario.nombreParaMostrar(null));
+
         String cuenta = uid;
+
         int version = generacion;
+
         suscripcion = repo.escuchar(cuenta, resultado -> {
+
             if (version != generacion || !sesionValida(cuenta)) return;
+
             if (!resultado.esExitoso()) { estadoGuardado.setValue(resultado.getError()); return; }
             Perfil perfil = resultado.getDato();
+            String recibida = perfil.getInstitucion();
+
+            if (!recibida.equals(institucion.getValue())) {
+                institucion.setValue(recibida);
+            }
+
             nombre.setValue(usuario.nombreParaMostrar(perfil.getNombre()));
+
             if (!modificada && !guardando) {
                 ultimaGuardada = perfil.getDescripcion();
                 descripcion.setValue(ultimaGuardada);
             }
+
             habilidades.setValue(perfil.getHabilidades());
+
             cargado.setValue(true);
+
+        });
+    }
+
+    public void guardarInstitucion(String entrada) {
+        if (!sesionValida(uid)) {
+            avisar("Vuelve a iniciar sesión.");
+            return;
+        }
+
+        if (!Boolean.TRUE.equals(cargado.getValue())) {
+            avisar("Espera a que cargue tu perfil.");
+            return;
+        }
+
+        if (Boolean.TRUE.equals(cambiandoInstitucion.getValue())) return;
+
+        String nueva = entrada == null ? "" : entrada.trim();
+
+        if (nueva.isEmpty() || nueva.length() > Perfil.MAX_INSTITUCION) {
+            avisar("Selecciona una institución válida.");
+            return;
+        }
+
+        if (!conexion.hayInternet()) {
+            avisar("Necesitas internet para guardar la institución.");
+            return;
+        }
+
+        String cuenta = uid;
+        cambiandoInstitucion.setValue(true);
+
+        repo.guardarInstitucion(cuenta, nueva, resultado -> {
+            if (cerrado || !cuenta.equals(uid)) return;
+
+            cambiandoInstitucion.setValue(false);
+
+            if (!sesionValida(cuenta)) return;
+
+            if (resultado.esExitoso()) {
+                institucion.setValue(nueva);
+                avisar("Institución actualizada.");
+            } else {
+                avisar(resultado.getError());
+            }
         });
     }
 

@@ -62,6 +62,7 @@ public class ProyectoRepositorio {
         cambios.put("categoria", p.getCategoria());
         cambios.put("favorito", p.isFavorito());
         cambios.put("estado", p.getEstado());
+        cambios.put("institucion", p.getInstitucion());
         if (!editar) cambios.put("userId", p.getUserId());
         (editar ? db().collection(COLLECTION_NAME).document(p.getId()).update(cambios)
                 : db().collection(COLLECTION_NAME).document(p.getId()).set(cambios))

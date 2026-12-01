@@ -38,6 +38,11 @@ public final class Validaciones {
             errores.put(campo, "Obligatorio: entre 1 y " + max + " caracteres");
     }
 
+    public static boolean institucion(String valor) {
+        return valor != null && !valor.trim().isEmpty()
+                && valor.length() <= Perfil.MAX_INSTITUCION;
+    }
+
     public static String habilidad(String nueva, List<String> existentes) {
         if (nueva.isEmpty() || nueva.length() > Perfil.MAX_HABILIDAD)
             return "Ingresa una habilidad de 1 a " + Perfil.MAX_HABILIDAD + " caracteres";
