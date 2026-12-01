@@ -8,7 +8,8 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:padding="16dp">
+    android:padding="16dp"
+            android:background="@color/background" >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,7 +19,7 @@
         <!-- Volver a la pantalla principal -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVolver"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start"
@@ -52,11 +53,54 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEditarNombre"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:text="Editar nombre" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:labelFor="@id/grupoTema"
+            android:text="@string/apariencia"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/primary" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/grupoTema"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:contentDescription="@string/tema_selector_desc"
+            app:singleSelection="true"
+            app:selectionRequired="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/temaSistema"
+                style="@style/WorkCo.Button.ThemeOption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/tema_sistema" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/temaClaro"
+                style="@style/WorkCo.Button.ThemeOption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/tema_claro" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/temaOscuro"
+                style="@style/WorkCo.Button.ThemeOption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/tema_oscuro" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -69,18 +113,20 @@
         <Spinner
             android:id="@+id/spInstitucion"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="6dp"
             android:minHeight="48dp"
             android:saveEnabled="false"
-            android:spinnerMode="dropdown" />
+            android:spinnerMode="dropdown"
+            style="@style/WorkCo.Spinner"
+            android:layout_marginBottom="12dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuardarInstitucion"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:text="@string/perfil_guardar_institucion" />
 
         <!-- Descripción editable (autoguardado) -->
@@ -93,7 +139,7 @@
             android:textColor="@color/primary" />
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/WorkCo.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -108,7 +154,9 @@
                 android:gravity="top|start"
                 android:inputType="textMultiLine|textCapSentences"
                 android:maxLength="300"
-                android:minLines="3" />
+                android:minLines="3"
+            android:textColor="@color/text"
+            android:textColorHint="@color/secondary" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
@@ -148,7 +196,7 @@
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/WorkCo.Input"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -161,7 +209,9 @@
                     android:imeOptions="actionDone"
                     android:inputType="textCapSentences"
                     android:maxLength="30"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+            android:textColor="@color/text"
+            android:textColorHint="@color/secondary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -169,7 +219,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="@string/perfil_agregar" />
+                android:text="@string/perfil_agregar"
+            style="@style/WorkCo.Button.Primary" />
         </LinearLayout>
 
         <!-- Proyectos del usuario (reutiliza item_proyecto vía ProyectoAdapter) -->
@@ -197,10 +248,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCerrarSesion"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/WorkCo.Button.Danger"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="10dp"
             android:text="@string/logout" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

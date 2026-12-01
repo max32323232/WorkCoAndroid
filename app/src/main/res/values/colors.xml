@@ -4,4 +4,5 @@
     <color name="background">#F6FAF7</color>
     <color name="surface">#FFFFFF</color>
     <color name="text">#172C24</color>
+    <color name="on_primary">#FFFFFF</color>
 </resources>

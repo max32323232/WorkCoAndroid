@@ -1,0 +1,5 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ui_field_background" />
+    <item android:width="20dp" android:height="20dp" android:right="12dp"
+        android:gravity="right|center_vertical" android:drawable="@drawable/ui_dropdown_arrow" />
+</layer-list>

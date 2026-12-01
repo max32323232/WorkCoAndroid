@@ -43,9 +43,9 @@
                 <EditText
                     android:id="@+id/searchInput"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_search"
+                    android:background="@drawable/ui_field_background"
                     android:drawableStart="@drawable/ic_search"
                     android:drawablePadding="8dp"
                     android:hint="@string/search_hint"
@@ -54,17 +54,20 @@
                     android:maxLines="1"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+            android:textColor="@color/text"
+            android:textColorHint="@color/secondary" />
 
                 <ImageButton
                     android:id="@+id/btnPerfil"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/ui_icon_background"
                     android:contentDescription="@string/perfil_ir"
                     android:src="@drawable/ic_person"
-                    app:tint="@color/primary" />
+                    app:tint="@color/primary"
+            android:padding="12dp" />
             </LinearLayout>
         </com.google.android.material.appbar.MaterialToolbar>
         <TextView
@@ -104,7 +107,10 @@
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"
-        android:visibility="gone">
+        android:visibility="gone"
+            android:background="@drawable/ui_field_background"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp" >
 
         <TextView
             android:id="@+id/tvVacio"
@@ -115,7 +121,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnElegirInstitucion"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -124,7 +130,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReintentarComunidad"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/retry"
@@ -137,8 +143,12 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@color/surface"
-        app:elevation="8dp"
+        app:elevation="4dp"
         app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom" />
+        app:menu="@menu/menu_bottom"
+            app:itemIconTint="@color/ui_navigation_item"
+            app:itemTextColor="@color/ui_navigation_item"
+            app:itemRippleColor="@color/ui_ripple"
+            app:itemActiveIndicatorStyle="@style/WorkCo.NavigationIndicator" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

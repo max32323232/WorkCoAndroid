@@ -1,0 +1,15 @@
+<resources>
+    <color name="ui_field_background">#F2F4F3</color>
+    <color name="ui_field_border">#7C9185</color>
+    <color name="ui_card_border">#D8E2DC</color>
+    <color name="ui_secondary_background">#E5EEE8</color>
+    <color name="ui_secondary_pressed">#D1E2D7</color>
+    <color name="ui_disabled_background">#E6EBE8</color>
+    <color name="ui_disabled_text">#718378</color>
+    <color name="ui_danger_background">#FBEAEA</color>
+    <color name="ui_danger_pressed">#F0D0D0</color>
+    <color name="ui_danger_text">#963B3B</color>
+    <color name="ui_danger_border">#E9C9C9</color>
+    <color name="ui_ripple">#24216854</color>
+    <color name="ui_primary_pressed">#19503F</color>
+</resources>

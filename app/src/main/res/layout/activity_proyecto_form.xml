@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+            android:background="@color/background" >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,7 +25,7 @@
 
         <!-- Campo: título -->
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/WorkCo.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/title">
@@ -34,12 +36,14 @@
                 android:layout_height="wrap_content"
                 android:inputType="textCapSentences"
                 android:maxLength="80"
-                android:maxLines="1" />
+                android:maxLines="1"
+            android:textColor="@color/text"
+            android:textColorHint="@color/secondary" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Campo: descripción -->
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/WorkCo.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/description">
@@ -51,7 +55,9 @@
                 android:gravity="top"
                 android:inputType="textMultiLine|textCapSentences"
                 android:maxLength="500"
-                android:minLines="3" />
+                android:minLines="3"
+            android:textColor="@color/text"
+            android:textColorHint="@color/secondary" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Campo: categoría -->
@@ -64,7 +70,10 @@
         <Spinner
             android:id="@+id/category"
             android:layout_width="match_parent"
-            android:layout_height="48dp" />
+            android:layout_height="56dp"
+            style="@style/WorkCo.Spinner"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -76,9 +85,12 @@
         <Spinner
             android:id="@+id/institution"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="56dp"
             android:saveEnabled="false"
-            android:spinnerMode="dropdown" />
+            android:spinnerMode="dropdown"
+            style="@style/WorkCo.Spinner"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -97,8 +109,11 @@
         <Spinner
             android:id="@+id/status"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:entries="@array/states" />
+            android:layout_height="56dp"
+            android:entries="@array/states"
+            style="@style/WorkCo.Spinner"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp" />
 
         <CheckBox
             android:id="@+id/favorito"
@@ -124,33 +139,38 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPerfilFormulario"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/elegir_institucion"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:layout_marginTop="10dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReintentarFormulario"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/retry"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:layout_marginTop="10dp" />
 
         <!-- Botones -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/save" />
+            android:text="@string/save"
+            style="@style/WorkCo.Button.Primary"
+            android:layout_marginTop="10dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancel"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/WorkCo.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/cancel" />
+            android:text="@string/cancel"
+            android:layout_marginTop="10dp" />
 
     </LinearLayout>
 </ScrollView>
