@@ -19,59 +19,107 @@ service cloud.firestore {
     }
 
     function miInstitucion() {
-      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid))
-        .data.get('institucion', '');
+      return get(
+        /databases/$(database)/documents/usuarios/$(request.auth.uid)
+      ).data.get('institucion', '');
     }
 
     function tieneInstitucion() {
       return autenticado()
-        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && exists(
+          /databases/$(database)/documents/usuarios/$(request.auth.uid)
+        )
         && institucionValida(miInstitucion());
     }
 
     function mismaInstitucion(d) {
-      return tieneInstitucion() && d.institucion == miInstitucion();
+      return tieneInstitucion()
+        && d.institucion == miInstitucion();
     }
 
     function proyectoValido(d) {
       return d.keys().hasAll([
-          'userId', 'titulo', 'descripcion', 'categoria', 'estado', 'institucion'
+          'userId', 'titulo', 'descripcion',
+          'categoria', 'estado', 'institucion'
         ])
         && d.keys().hasOnly([
-          'userId', 'titulo', 'descripcion', 'categoria', 'estado',
-          'institucion', 'favorito'
+          'userId', 'titulo', 'descripcion',
+          'categoria', 'estado', 'institucion', 'favorito'
         ])
+
         && d.userId is string
         && d.userId == request.auth.uid
+
         && d.titulo is string
-        && d.titulo.size() >= 1 && d.titulo.size() <= 80
+        && d.titulo.size() >= 1
+        && d.titulo.size() <= 80
         && d.titulo.matches('.*[^\\s].*')
+
         && d.descripcion is string
-        && d.descripcion.size() >= 1 && d.descripcion.size() <= 500
+        && d.descripcion.size() >= 1
+        && d.descripcion.size() <= 500
         && d.descripcion.matches('[\\s\\S]*[^\\s][\\s\\S]*')
+
         && d.categoria is string
-        && d.categoria.size() >= 1 && d.categoria.size() <= 40
+        && d.categoria.size() >= 1
+        && d.categoria.size() <= 40
         && d.categoria.matches('.*[^\\s].*')
+
         && d.estado in ['Activo', 'Completado', 'Archivado']
+
         && institucionValida(d.institucion)
-        && (!('favorito' in d) || d.favorito is bool);
+
+        && (
+          !('favorito' in d)
+          || d.favorito is bool
+        );
     }
 
     function perfilValido(d) {
       return d.keys().hasOnly([
           'nombre', 'descripcion', 'habilidades', 'institucion'
         ])
-        && (!('nombre' in d) || (d.nombre is string && d.nombre.size() <= 80))
-        && (!('descripcion' in d) || (d.descripcion is string && d.descripcion.size() <= 300))
-        && (!('habilidades' in d) || (d.habilidades is list && d.habilidades.size() <= 20))
-        && (!('institucion' in d) || institucionValida(d.institucion));
+
+        && (
+          !('nombre' in d)
+          || (
+            d.nombre is string
+            && d.nombre.size() <= 80
+          )
+        )
+
+        && (
+          !('descripcion' in d)
+          || (
+            d.descripcion is string
+            && d.descripcion.size() <= 300
+          )
+        )
+
+        && (
+          !('habilidades' in d)
+          || (
+            d.habilidades is list
+            && d.habilidades.size() <= 20
+          )
+        )
+
+        && (
+          !('institucion' in d)
+          || institucionValida(d.institucion)
+        );
     }
 
     match /proyectos/{proyectoId} {
-      allow get, list: if autenticado()
-        && (resource.data.userId == request.auth.uid || mismaInstitucion(resource.data));
 
-      allow create: if tieneInstitucion() && proyectoValido(request.resource.data);
+      allow get, list: if autenticado()
+        && (
+          resource.data.userId == request.auth.uid
+          || mismaInstitucion(resource.data)
+        );
+
+      allow create: if tieneInstitucion()
+        && proyectoValido(request.resource.data);
 
       allow update: if esPropietario(resource.data.userId)
         && tieneInstitucion()
@@ -82,9 +130,14 @@ service cloud.firestore {
     }
 
     match /usuarios/{uid} {
+
       allow get: if autenticado();
+
       allow list: if false;
-      allow create, update: if esPropietario(uid) && perfilValido(request.resource.data);
+
+      allow create, update: if esPropietario(uid)
+        && perfilValido(request.resource.data);
+
       allow delete: if false;
     }
   }
